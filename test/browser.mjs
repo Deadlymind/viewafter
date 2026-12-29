@@ -1,7 +1,7 @@
 import {chromium,firefox,webkit} from 'playwright'
 import assert from 'node:assert/strict'
 import {intercept,tile,roofs} from './answers.mjs'
-import {checkStudy} from './study.mjs'
+import {checkStudy,checkRestored} from './study.mjs'
 
 for(const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch()
@@ -9,6 +9,9 @@ for(const engine of [chromium,firefox,webkit]) {
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))
+    page.on('console',msg=>{
+      if(msg.text().startsWith('IndexedDB'))errors.push(msg.text())
+    })
     page.on('request',req=>{
       if(!req.url().startsWith('http://127.0.0.1:4408/') && req.url().startsWith('https:'))errors.push(req.url())
     })
@@ -29,6 +32,7 @@ for(const engine of [chromium,firefox,webkit]) {
     await page.context().setOffline(true)
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForFunction(expected=>document.querySelector('#metrics')?.textContent===expected,result)
+    assert.equal(await page.evaluate(checkRestored,result),result)
     assert.deepEqual(errors,[])
     console.log(engine.name(),'passed',result)
   } finally {

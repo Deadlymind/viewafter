@@ -9,7 +9,7 @@ export async function checkStudy(roofs) {
       if(predicate())return
       await new Promise(resolve=>setTimeout(resolve,50))
     }
-    throw Error('Timed out: '+get('status').textContent)
+    throw Error('Timed out waiting for '+String(predicate)+': '+get('status').textContent+' '+get('draftWarning').textContent)
   }
   const set=(id,value)=>{
     get(id).value=value
@@ -42,6 +42,10 @@ export async function checkStudy(roofs) {
   const ctx=image.getContext('2d')
   ctx.fillStyle='#abcdef'
   ctx.fillRect(0,0,1200,800)
+  ctx.fillStyle='#e92367'
+  ctx.fillRect(720,0,480,320)
+  ctx.fillStyle='#257445'
+  ctx.fillRect(0,480,480,320)
   file(await new Promise(resolve=>image.toBlob(resolve)))
   await wait(()=>document.body.dataset.step==='1')
   click('find')
@@ -92,5 +96,24 @@ export async function checkStudy(roofs) {
   check(get('metrics').textContent===metric,'Undo')
   step(0)
   await new Promise(resolve=>setTimeout(resolve,250))
+  check(!get('draftWarning').textContent,'Draft did not save')
   return metric
+}
+
+// Verify the actual rendered photo and orange estimate after an offline
+// reload. Distinct colour patches catch a blank, stale or flipped image.
+export function checkRestored(expected) {
+  const get=id=>document.getElementById(id)
+  if(get('metrics').textContent!==expected || get('sample').textContent!=='Your photo' ||
+     get('draftWarning').textContent || get('save').hidden) throw Error('Missing photo draft or estimate')
+  const c=get('photo')
+  const ctx=c.getContext('2d')
+  const pixel=(x,y)=>ctx.getImageData(Math.floor(x*c.width),Math.floor(y*c.height),1,1).data
+  for(const [x,y,rgb] of [[.2,.2,[171,205,239]],[.8,.2,[233,35,103]],[.2,.8,[37,116,69]]]) {
+    const sample=pixel(x,y)
+    if(rgb.some((v,i)=>Math.abs(v-sample[i])>10))throw Error('Wrong photo patch '+x+','+y+' = '+sample)
+  }
+  const [r,g,b]=pixel(.5,.5)
+  if(r<=g || r<=b)throw Error('Missing building overlay')
+  return expected
 }

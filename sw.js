@@ -1,4 +1,4 @@
-const version='viewafter-1'
+const version='viewafter-2'
 const app=['./','./index.html','./404.html','./style.css','./icon.svg',
   ...['main','camera','editor','example','map','picture','plan','storage','tiles','words'].map(name=>'./src/'+name+'.mjs')]
 self.addEventListener('install',event=>event.waitUntil((async()=>{

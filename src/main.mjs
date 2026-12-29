@@ -2,7 +2,7 @@ import {words as t,markup} from './words.mjs'
 import {study,assess,snap,simple,emptyCorner} from './plan.mjs'
 import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
 import {photo,download,building,applyBrush} from './picture.mjs'
-import {read,save,forget} from './storage.mjs'
+import {read,save,forget,encodePhoto,readPhoto} from './storage.mjs'
 import {places,neighbourhood} from './map.mjs'
 import {example} from './example.mjs'
 
@@ -19,7 +19,20 @@ const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
 const corner=()=>data.corners[data.index]
 const complete=c=>c.tap && c.place && (!c.roof || c.height)
-const persist=blob=>save(data,blob).catch(()=>status('saved'))
+let pendingPhoto
+async function persist() {
+  // Keep the bytes for a retry if saving the new photo failed. Never save
+  // its edits alongside a previous study's image.
+  const record=pendingPhoto
+  try {
+    await save(data,record)
+    if(pendingPhoto===record)pendingPhoto=undefined
+    text('draftWarning','')
+  } catch(error) {
+    console.warn('IndexedDB',error?.name)
+    text('draftWarning',t.issue.saved)
+  }
+}
 function draw() {
   if(!image || !fit || !el('photo').clientWidth) return
   drawPhoto(frame,data,image,layer)
@@ -91,7 +104,7 @@ function sync() {
   text('instruction',i===1?t.issue.rough:i===2?t.marker(data.index)+' · '+(c.place?t.meterTip(...c.place):t.plan):data.map?.title||'')
   recompute()
 }
-function change(blob) {sync(); persist(blob)}
+function change() {sync(); persist()}
 function go(i) {
   status()
   data.step=i
@@ -100,7 +113,7 @@ function go(i) {
   change()
   if(innerWidth<900) document.querySelector('nav').scrollIntoView({block:'start'})
 }
-function start(next,img,blob) {
+function start(next,img,record) {
   requestId++
   el('places').replaceChildren()
   el('query').value=''
@@ -111,7 +124,9 @@ function start(next,img,blob) {
   el('art').style.setProperty('--ratio',image.width/image.height)
   plan.reset()
   frame.reset()
-  change(blob)
+  pendingPhoto=record
+  sync()
+  if(record!==undefined)persist()
 }
 function bind(id,fn) {
   const field=el(id)
@@ -144,7 +159,7 @@ on('erase',async ()=>{
   if(!confirm(t.clear))return
   requestId++
   status()
-  await forget().catch(()=>status('saved'))
+  await forget().catch(()=>status('clearFailed'))
   start(study(true),example(),null)
 })
 on('save',()=>download(image,layer))
@@ -190,7 +205,7 @@ el('file').onchange=async event=>{
     if(!data.demo && !confirm(t.replace)){status();return}
     const blob=await new Promise(resolve=>img.toBlob(resolve,'image/jpeg',.95))
     if(!blob) throw new Error('invalid')
-    start(study(false),img,blob)
+    start(study(false),img,await encodePhoto(blob))
     status()
   } catch(error) {status(error.message==='size'?'size':'invalid')}
 }
@@ -310,9 +325,9 @@ interact(frame,{
 const saved=await read('study')
 let lastImage
 if(saved && !saved.demo) {
-  try { lastImage=await photo(await read('photo')) } catch {status('saved')}
+  try { lastImage=await photo(await readPhoto()) } catch {status('restore')}
 }
 start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
 new ResizeObserver(draw).observe(document.querySelector('.workspace'))
 window.addEventListener('resize',draw)
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>status('saved'))
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>status('offline'))

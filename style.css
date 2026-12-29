@@ -47,7 +47,7 @@ nav button{
   padding:8px;min-height:44px
 }
 nav button[aria-pressed=true] svg{color:#ff814e}
-#status,#warning{font-size:15px;padding:12px;background:#ffecce;border-left:3px solid var(--accent);margin:10px 0}
+#status,#warning,#draftWarning{font-size:15px;padding:12px;background:#ffecce;border-left:3px solid var(--accent);margin:10px 0}
 #status{position:sticky;top:4px;z-index:10}
 .workspace{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(310px,1fr);gap:clamp(18px,2.4vw,36px);margin:20px 0}
 .visual,aside{min-width:0;align-self:start}

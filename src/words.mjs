@@ -26,6 +26,9 @@ export const words={
     rough:'Zoom in and tap your exact window. Even a metre matters.',
     shape:'Draw at least three different corners around the edge, without crossing sides.',
     saved:'This browser could not keep your changes. Save the image before closing.',
+    restore:'The saved photo could not be opened. Showing the example instead.',
+    clearFailed:'This browser could not clear all saved data.',
+    offline:'This browser could not prepare the app for offline use.',
     complete:'Plan loaded. Tap the precise location of your window.',
     drawing:'This outline is finished. Undo a point or clear it to draw a new one.',
     full:'You have 100 points. Finish the outline or undo a point.',
@@ -61,6 +64,7 @@ export const markup=`
   <div class="title"><h2>See the building from your window</h2><span id="sample"></span></div>
   <nav aria-label="Edit study">${steps.map((s,i)=>'<button data-step="'+i+'">'+icon(stepIcons[i])+s+'</button>').join('')}</nav>
   <p role="status" id="status"></p>
+  <p role="alert" id="draftWarning"></p>
   <div class="workspace">
     <section class="visual">
       <div class="frame">

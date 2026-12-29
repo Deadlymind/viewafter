@@ -18,6 +18,17 @@ async function transaction(run, write=false) {
   })
 }
 export const read = key => transaction(store => store.get(key)).catch(() => undefined)
+
+// Convert before opening the transaction. Some browsers cannot persist
+// Blob objects in a private IndexedDB, and awaiting bytes inside a write
+// would let the transaction finish before the image and study are paired.
+export const encodePhoto = async blob => ({bytes:await blob.arrayBuffer(),type:blob.type})
+export async function readPhoto() {
+  const record=await read('photo')
+  if(record instanceof Blob)return record // Older drafts stored the JPEG directly.
+  if(!(record?.bytes instanceof ArrayBuffer))throw new Error('photo')
+  return new Blob([record.bytes],{type:record.type})
+}
 export const save = (data, photo) => transaction(store => {
   if (photo !== undefined) store.put(photo, 'photo')
   store.put(data, 'study')
