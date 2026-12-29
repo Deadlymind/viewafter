@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViewAfter</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main><h1>ViewAfter</h1><h2></h2><a href="/"></a></main>
+  <script type="module">
+    import {words} from '/src/words.mjs'
+    document.querySelector('h2').textContent=words.notFound
+    document.querySelector('a').textContent=words.return
+  </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# ViewAfter
+
+Preview a proposed building from a window. Start with the illustrated neighbourhood, change the height, drag the comparison line and save an **Estimate** PNG. The example is drawn by code. The orange block represents the outline and height you enter. Its grid suggests scale.
+
+## Run locally
+
+Use Node 22 or newer. Run `node tools/serve.mjs` in this folder, then open [the local app](http://127.0.0.1:4408/). There is no package install or build. Use localhost or HTTPS so the service worker can keep the app available offline.
+
+## Use your photo
+
+1. Choose **Use a photo**. Pick a JPEG, PNG or WebP file, or take a photo if your phone offers that option. Use an uncropped, regular-lens photo. Limits are 24 MiB, 50 megapixels, at least 48 pixels on each side and an aspect ratio no wider or taller than 5 to 1. The longest side is reduced to 2,400 pixels.
+2. Under **Window**, find a nearby public landmark or enter latitude and longitude. Another option is to use the metre grid with known measurements. North is up. Drag the plan and zoom in. Tap the exact window and set the camera height above ground. Ground floor is 0. Changing the floor uses 3 m per floor plus 1.5 m for the camera. Override that total if you know it.
+3. Under **Corners**, match four widely separated corners of existing buildings. Tap each one in both the photo and plan. The plan snaps nearby taps to mapped corners. Choose roof or ground. Check each roof height, especially for sloping roofs. Missing heights, including a common 5 m placeholder, require manual entry. Enter any difference in ground elevation relative to the ground beneath your window.
+4. Under **Building**, enter its height and ground offset, trace its outline in order and finish the polygon. Distance is the shortest horizontal distance to an edge. The view percentage measures visible projected area across the full image, after restoring foreground details. It is sampled at 400 pixels across. The comparison line does not affect the measurement or the saved image.
+5. Under **Trees**, paint over any foreground objects that should stay visible. Use **View** to compare and export the full result.
+
+Use Tab to move through controls. On either canvas aim with arrows, hold Shift to go faster and press Enter to mark or paint. In View the photo arrows move the divider. While marking, zoom with + and − or the buttons.
+
+## Accuracy
+
+The camera fit assumes square pixels, centred optics and an exact camera position. A damped least-squares solver estimates yaw, pitch, roll and focal length. It weights each residual using tap error and how far a metre of elevation error projects at that corner. It cannot compensate for a wrong window, lens distortion, panoramas, cropped images or inaccurate map data. Even one metre of position error can matter. The projected shape uses flat faces and a flat top, with one elevation per site. Foreground objects need manual masking. Treat the result as an estimate.
+
+Run `node test/proof.mjs` for the small deterministic proof. Seed 4408 produced **97 of 100 scenes** in which **every** in-frame building corner was within 2% of image width. There were 653 in-frame corners, 45 partially cropped scenes and 44 with the building centre over a quarter-width off centre. Taking each scene's largest Euclidean error, the median was 0.812%, the 90th percentile 1.368% and the worst 2.281%.
+
+An independent ray-basis renderer sets the truth for horizontal fields of view from 50° to 80°, floors 1–10, four image formats, arbitrary bearing, pitch from −10° to 4° and roll within ±5°. Known roofs span 25–175 m, target centres 40–140 m. Four well-separated matches receive independent Gaussian noise of 0.5% of image width on each image axis and 1 m on roof heights. Observed sample deviations were 0.506% and 0.967 m. No camera parameters or target projections are passed into the solver.
+
+The local Chrome check used generated images and a saved synthetic vector tile. The workflow runs the proof and Playwright checks in Chromium, Firefox and WebKit on every push to main, then updates the `live` release. Browser checks use saved responses only. The release alone does not host the app.
+
+**Still untested** are a real window photo against a building of known height, real phone camera pickers, live map and geocoder replies, and the effect of real sloping ground or lens distortion. Browser automation does not establish physical accuracy.
+
+## Privacy, data and service limits
+
+The current photo, editing state and service answers stay in this browser in IndexedDB. Images are redrawn before storage. The browser may evict local data. Export an image before clearing the draft. Clear data & reset removes the draft and cached responses. No photos are uploaded and there is no tracking.
+
+- A submitted place name goes to [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Avoid confidential or personal information. No autocomplete. Exact coordinates skip geocoding. Each uncached search uses one request. Results are cached for 30 days and requests are spaced by at least 1.2 seconds on the same device where browser storage and locks are available.
+- **The [usage policy](https://operations.osmfoundation.org/policies/nominatim/) limits the entire application to one request per second across all visitors.** A browser cannot coordinate unrelated visitors. A big crowd needs another service. Before wider use, serve a different compatible endpoint in `search.json` or disable name lookup with `{"endpoint":""}`. The configuration is read afresh on each uncached lookup.
+- Loading a place sends tile coordinates for the surrounding area to [OpenFreeMap](https://openfreemap.org/). Both services see the usual request information including IP and referring site. Existing plans and the grid work offline. New map areas need a connection. Map data © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The vector tile decoder is adapted from the author's Down My Street.
+- English interface text lives in `src/words.mjs`. The page uses system fonts and original code-drawn imagery.
