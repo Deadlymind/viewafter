@@ -1,20 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
+  <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ViewAfter</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
-  <main><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/">Open ViewAfter</a></main>
+  <main class="missing"><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/">Open ViewAfter</a></main>
   <script type="module">
     import {words} from '/src/words.mjs'
     document.title=words.notFound
     document.querySelector('h1').textContent=words.name
     document.querySelector('h2').textContent=words.notFound
-    document.querySelector('a').textContent=words.return
+    const link=document.querySelector('a')
+    link.textContent=words.return
+    const target=new URL(link.href)
+    target.searchParams.set('lang',document.documentElement.lang)
+    link.href=target.href
+    globalThis.loadoutShow?.()
   </script>
 </body>
 </html>

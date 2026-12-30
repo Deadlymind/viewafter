@@ -1,6 +1,8 @@
 const prefix='viewafter-';
-const cacheName=prefix+'v6';
+const cacheName=prefix+'v7';
 const files=[
+  "/language-start.js",
+  "/locale.css",
   "/style.css",
   "/new.css",
   "/icon.svg",
@@ -18,6 +20,7 @@ const files=[
   "/src/frame.mjs",
   "/src/harbour.mjs",
   "/src/main.mjs",
+  "/src/locale.mjs",
   "/src/map.mjs",
   "/src/picture.mjs",
   "/src/plan.mjs",
@@ -74,6 +77,36 @@ async function navigate(request,url,cache) {
     return found?response:new Response(response.body,{status:404,headers:response.headers});
   }
 }
+// Merge this into the worker before handling requests. English is already in the app shell.
+const translated = /^\/locales\/(?:fr|ar|tr|es|de|it|pt|nl|pl|ru|uk|hi|bn|id|vi|ja|ko|zh|ur)\.json$/;
+const tables = new Map();
+async function loadTable(path, cache) {
+  const request = plain(path);
+  const hit = await cache.match(request, {ignoreVary:true});
+  if (hit) return hit;
+  if (!tables.has(path)) {
+    const task = (async () => {
+      const response = await fetch(request);
+      if (response.ok) {
+        const pack = await response.clone().json();
+        if (!pack.words || path !== '/locales/' + pack.lang + '.json') throw Error('Language mismatch');
+        await cache.put(request,response.clone());
+      }
+      return response;
+    })().finally(()=>tables.delete(path));
+    tables.set(path,task);
+  }
+  return (await tables.get(path)).clone();
+}
+self.addEventListener('message', event => {
+  const data=event.data;
+  if (data?.type !== 'page' || !['classic','new'].includes(data.look)) return;
+  const path='/locales/' + data.lang + '.json';
+  if (!translated.test(path)) return;
+  // On the first visit, the language may have arrived before the worker was installed.
+  event.waitUntil(caches.open(cacheName).then(cache=>loadTable(path,cache)).catch(()=>{}));
+});
+
 self.addEventListener('fetch',event=>{
   const request=event.request;
   const url=new URL(request.url);
@@ -81,6 +114,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
     if(request.mode==='navigate')return navigate(request,url,cache);
+    if(translated.test(url.pathname))return loadTable(url.pathname,cache);
     const hit=await cache.match(url.pathname,{ignoreVary:true});
     return hit||fetch(request);
   })());

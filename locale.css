@@ -1,0 +1,78 @@
+/* Set in the head before the first English node can paint. */
+html[data-arriving] body {visibility:hidden}
+html:lang(ar) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Sans Arabic','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ur) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Noto Naskh Arabic','Noto Sans Arabic','Urdu Typesetting','Geeza Pro',Tahoma,Arial,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(hi) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Devanagari','Noto Sans Devanagari',Mangal,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(bn) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Nirmala UI','Kohinoor Bangla','Noto Sans Bengali',Vrinda,sans-serif;
+ letter-spacing:normal;
+}
+html:lang(ja) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Hiragino Sans','Yu Gothic UI',Meiryo,'Noto Sans JP',system-ui,sans-serif;
+ letter-spacing:normal;
+ line-break:strict;
+}
+html:lang(ko) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+ word-break:keep-all;
+}
+html:lang(zh) :is(body,button,input,select,textarea,dialog,h1,h2,h3,p) {
+ font-family:'PingFang SC','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif;
+}
+html[dir=rtl] :is(canvas, video, code, pre, input[type=number], input[type=range], input[type=time], input[type=date], [data-map], [data-numeric]) {
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+html[dir=rtl] :is(button,summary) {letter-spacing:normal}
+[data-language] option {background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+
+/* The plan faces north. The physical divider always reveals Before to the right. */
+#art, #wipe, .mapbox, #numbers {direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(#before,#after,#estimate,#heightLabel){direction:rtl}
+[dir=rtl] :is(h1,footer span){margin-right:0;margin-inline-end:auto}
+[dir=rtl] #metrics:before,[dir=rtl] .legend span:before{margin-right:0;margin-inline-end:6px}
+[dir=rtl] #editPlan svg{transform:scaleX(-1)}
+[dir=rtl] #places button{text-align:start}
+[dir=rtl] :is(#status,#warning,#draftWarning){border-left:0;border-inline-start:3px solid var(--accent)}
+[dir=rtl] dialog ol{padding-left:0;padding-inline-start:22px}
+[dir=rtl] dialog form{float:left}
+dialog form{display:flex;align-items:center;gap:4px;max-width:100%;margin-inline-start:10px}
+[data-choose]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+[data-choose] option{background:Canvas;color:CanvasText;font:normal 16px/1.45 system-ui,sans-serif}
+html:not(:lang(en)) :is(#sample,.tag,.caption){font-family:inherit;letter-spacing:normal;text-transform:none}
+html:not(:lang(en)) :is(#reading strong,aside h3,dialog h2){letter-spacing:normal}
+html:is(:lang(ru),:lang(uk)) :is(h2,h3,button){letter-spacing:normal}
+html:is(:lang(hi),:lang(bn),:lang(ar),:lang(ur)) :is(h2,h3,nav button){line-height:1.42;letter-spacing:normal}
+html:is(:lang(ja),:lang(ko),:lang(zh)) :is(h2,h3,nav button){line-height:1.25;letter-spacing:normal}
+html:not(:lang(en)) .row:not(#numbers)>button{flex:1 0 min-content;max-width:100%}
+html:not(:lang(en)) .plan .row>button{flex:0 0 auto}
+html:not(:lang(en)) .choices label{flex-basis:min(100%,155px)}
+html:not(:lang(en)) button{max-width:100%}
+html:not(:lang(en)) #sample{max-width:calc(100% - 10px)}
+html:not(:lang(en)) #hours{grid-template-columns:max-content repeat(24,minmax(0,1fr));gap:1px}
+html:not(:lang(en)) #hours>span:nth-child(25n+1){padding-inline-end:4px}
+html:not(:lang(en)) #hours>span:nth-child(n+2):nth-child(-n+25){display:flex;justify-content:center}
+html:not(:lang(en)) #hours>span:nth-child(2){justify-content:start}
+@media(max-width:560px){
+  dialog form,[dir=rtl] dialog form{float:none;justify-content:space-between;margin:0 0 10px}
+  html:not(:lang(en)) header #help{order:1}
+  html:not(:lang(en)) header #pick{flex:1 1 auto;order:2}
+  html:not(:lang(en)) header #help,html:not(:lang(en)) header #pick{padding-inline:7px}
+  html:not(:lang(en)) #hours{font-size:11px}
+  html:not(:lang(en)) #wipe{gap:7px}
+  html:not(:lang(en)) .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.2rem),1fr))}
+}
+@media print{
+  html:not(:lang(en)) #sheet div.printedHours{grid-template-columns:max-content repeat(24,minmax(0,1fr));line-height:1.5}
+  html:not(:lang(en)) #sheet p{font-size:10pt;line-height:1.27;margin-block:1.5mm}
+  html:not(:lang(en)) #sheet canvas{max-height:61mm}
+}

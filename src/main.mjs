@@ -1,4 +1,5 @@
-import {words as t,markup,locale,pseudo} from './words.mjs'
+import {words as t,locale} from './words.mjs'
+import {arrive,languages} from './locale.mjs'
 import {study,assess,snap,simple,emptyCorner} from './plan.mjs'
 import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
 import {photo,download,building,applyBrush,estimate} from './picture.mjs'
@@ -17,9 +18,12 @@ const show=(id,visible)=>el(id).hidden=!visible
 const text=(id,value)=>el(id).textContent=value
 const on=(id,fn)=>el(id).onclick=fn
 const pressed=(btn,value)=>btn.setAttribute('aria-pressed',String(value))
-const status=code=>text('status',t.issue[code]||'')
-document.title=t.title
-if(pseudo||!document.getElementById('photo'))document.body.innerHTML=markup
+let statusCode
+function status(code){
+  statusCode=code
+  text('status',code==='found'?t.found:t.issue[code]||'')
+}
+arrive()
 const plan=new Viewport(el('map'),false)
 const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
@@ -89,6 +93,10 @@ function recompute() {
   const to=!data.window?1:(fit.issue==='needOutline'||fit.issue==='behind')?3:2
   text('complete',t.steps[to])
   on('complete',()=>go(to))
+  heightTag()
+  draw()
+}
+function heightTag(){
   let label=false
   if(fit.low && data.step!==2) {
     const p=fit.high.reduce((a,b)=>a[1]<b[1]?a:b)
@@ -102,9 +110,10 @@ function recompute() {
   if(label){
     const tag=el('heightLabel').getBoundingClientRect()
     const bounds=el('art').getBoundingClientRect()
-    if(tag.top<bounds.top+3 || tag.left<bounds.left+3 || tag.right>bounds.right-3)show('heightLabel',false)
+    const estimate=el('estimate').getBoundingClientRect()
+    const overlaps=tag.left<estimate.right+3 && tag.right>estimate.left-3 && tag.top<estimate.bottom+3
+    if(overlaps||tag.top<bounds.top+3||tag.left<bounds.left+3||tag.right>bounds.right-3)show('heightLabel',false)
   }
-  draw()
 }
 function sync() {
   const i=data.step,c=corner()
@@ -385,7 +394,7 @@ el('search').onsubmit=e=>{
     if(id!==requestId)return
     if(!list.length)return status('noResult')
     if(list.length===1)return load(list[0],id)
-    text('status',t.found)
+    status('found')
     for(const place of list) {
       const b=document.createElement('button')
       b.type='button'
@@ -458,7 +467,8 @@ interact(frame,{
   finish(){activeStroke=null;change()}
 })
 
-const monthName=new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'})
+const calendar=()=>new Intl.DateTimeFormat(locale,{month:'short',calendar:'gregory',timeZone:'UTC'})
+let monthName=calendar()
 const month=i=>monthName.format(Date.UTC(2027,i,15))
 function chartText(rows){
   const times=[]
@@ -549,11 +559,20 @@ if(saved && !saved.demo) {
   try { const blob=await readPhoto();lastImage=await photo(blob);photoRecord=await encodePhoto(blob) } catch {status('restore')}
 }
 start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
-const monitor=new ResizeObserver(draw)
+const monitor=new ResizeObserver(()=>{heightTag();draw()})
 monitor.observe(el('art'))
 monitor.observe(el('map'))
 window.addEventListener('resize',draw)
+let switchLanguage
 mountFrame(t,{
-  languages:{en:t.english},
+  onLanguage:code=>switchLanguage(code),
   pending:()=>Boolean(writing || pendingPhoto || el('draftWarning').textContent || activeStroke || el('find').disabled || el('file').disabled || el('project').disabled)
+})
+switchLanguage=languages(()=>{
+  monthName=calendar()
+  status(statusCode)
+  if(el('draftWarning').textContent)text('draftWarning',t.issue.saved)
+  el('site').replaceChildren()
+  sync()
+  if(el('sheet').childElementCount)sheet()
 })

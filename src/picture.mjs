@@ -193,6 +193,8 @@ export function estimate(image,layer) {
   if(layer)g.drawImage(layer,0,0)
   const size=Math.min(c.width/33,c.height/16)
   g.font='bold '+size+'px sans-serif'
+  g.direction=document.documentElement.dir==='rtl'?'rtl':'ltr'
+  g.textAlign='left'
   const w=g.measureText(words.estimate).width
   g.fillStyle='#19201ef0'
   g.fillRect(size*.6,c.height-size*2.4,Math.min(w+size*1.1,c.width-size*1.2),size*1.8)

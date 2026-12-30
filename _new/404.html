@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en" data-look="new">
+<html lang="en" dir="ltr" data-look="new">
 <head>
   <meta charset="utf-8">
+  <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ViewAfter</title>
   <link rel="icon" href="/icon.svg">
@@ -9,15 +10,21 @@
   <link rel="stylesheet" href="/new.css">
   <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
-  <main><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/?look=new">Open ViewAfter</a></main>
+  <main class="missing"><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/?look=new">Open ViewAfter</a></main>
   <script type="module">
     import {words} from '/src/words.mjs'
     document.title=words.notFound
     document.querySelector('h1').textContent=words.name
     document.querySelector('h2').textContent=words.notFound
-    document.querySelector('a').textContent=words.return
+    const link=document.querySelector('a')
+    link.textContent=words.return
+    const target=new URL(link.href)
+    target.searchParams.set('lang',document.documentElement.lang)
+    link.href=target.href
+    globalThis.loadoutShow?.()
   </script>
 </body>
 </html>

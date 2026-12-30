@@ -1,5 +1,6 @@
 // Same full interaction in all three engines. Use only rendered UI and saved answers.
-export async function checkStudy(roofs) {
+export async function checkStudy(input) {
+  const roofs=input.roofs||input, w=input.words
   const get=id=>document.getElementById(id)
   const click=id=>get(id).click()
   const step=i=>document.querySelector('[data-step="'+i+'"]').click()
@@ -22,7 +23,7 @@ export async function checkStudy(roofs) {
     get('file').files=transfer.files
     get('file').dispatchEvent(new Event('change'))
   }
-  check(get('metrics').textContent.includes('%'),'No initial estimate')
+  check(w ? get('metrics').textContent.length>0 : get('metrics').textContent.includes('%'),'No initial estimate')
   const initial=get('metrics').textContent
   set('height',17)
   check(initial!==get('metrics').textContent,'Height has no effect')
@@ -33,9 +34,9 @@ export async function checkStudy(roofs) {
   set('compare',42)
   check(get('divider').style.left==='42%','Divider')
   file(new Blob(['wrong type']))
-  await wait(()=>get('status').textContent.includes('JPEG'))
+  await wait(()=>get('status').textContent.includes(w?.issue.invalid??'JPEG'))
   file(new Blob([new Uint8Array(25*1024*1024)]))
-  await wait(()=>get('status').textContent.includes('24 MB'))
+  await wait(()=>get('status').textContent.includes(w?.issue.size??'24 MB'))
   const image=document.createElement('canvas')
   image.width=1200
   image.height=800
@@ -49,11 +50,11 @@ export async function checkStudy(roofs) {
   file(await new Promise(resolve=>image.toBlob(resolve)))
   await wait(()=>document.body.dataset.step==='1')
   click('find')
-  await wait(()=>get('status').textContent.includes('Type'))
+  await wait(()=>get('status').textContent.includes(w?.issue.empty??'Type'))
   set('query','Example plaza')
   check(!window.queries.length,'Premature request')
   click('find')
-  await wait(()=>get('planLabel').textContent==='Site plan')
+  await wait(()=>get('planLabel').textContent===(w?.plan??'Site plan'))
   check(window.queries.length===3,'Unexpected request count')
   click('find')
   await wait(()=>!get('find').disabled)
@@ -87,7 +88,8 @@ export async function checkStudy(roofs) {
   click('finish')
   click('next')
   const metric=get('metrics').textContent
-  check(metric.startsWith('78.0 m') && metric.includes('%')&&!get('save').hidden,'Estimate '+metric)
+  const distance=new Intl.NumberFormat(document.documentElement.lang,{minimumFractionDigits:1}).format(78)
+  check((w?metric.includes(distance):metric.startsWith('78.0 m') && metric.includes('%'))&&!get('save').hidden,'Estimate '+metric)
   step(4)
   set('brush',10)
   key('photo','Enter')
@@ -102,9 +104,10 @@ export async function checkStudy(roofs) {
 
 // Verify the actual rendered photo and orange estimate after an offline
 // reload. Distinct colour patches catch a blank, stale or flipped image.
-export function checkRestored(expected) {
+export function checkRestored(input) {
+  const expected=input.expected||input, yours=input.yours||'Your photo'
   const get=id=>document.getElementById(id)
-  if(get('metrics').textContent!==expected || get('sample').textContent!=='Your photo' ||
+  if(get('metrics').textContent!==expected || get('sample').textContent!==yours ||
      get('draftWarning').textContent || get('save').hidden) throw Error('Missing photo draft or estimate')
   const c=get('photo')
   const ctx=c.getContext('2d')

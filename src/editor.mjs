@@ -161,13 +161,14 @@ export function drawMap(view,data,fit) {
     dot(g,[x,y],words.eyeMark)
   }
   const distance=grid*2
+  g.font='bold 10px sans-serif'
+  const bar=Math.max(distance*S,g.measureText(words.metres(distance)).width)
   g.fillStyle='#fffef5ed'
-  g.fillRect(10,H-36,distance*S+16,30)
+  g.fillRect(10,H-36,bar+16,30)
   path(g,[[18,H-16],[18,H-12],[18+distance*S,H-12],[18+distance*S,H-16]],null,'#262b2d',1.4,false)
   g.fillStyle='#262b2d'
-  g.font='bold 10px monospace'
   g.textAlign='center'
-  g.fillText(words.metres(distance),18+distance*S/2,H-19)
+  g.fillText(words.metres(distance),18+bar/2,H-19)
   g.font='bold 11px monospace'
   g.fillText(words.north,23,22)
   path(g,[[23,24],[17,41],[23,37],[29,41]],'#222f31')

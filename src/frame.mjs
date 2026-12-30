@@ -30,7 +30,7 @@ export function shareURL(hash=location.hash) {
   url.hash=hash;
   return url.href;
 }
-export function mountFrame(w,{languages={en:'English'},pending=()=>false}={}) {
+export function mountFrame(w,{onLanguage,languages={"en":"English","fr":"Français","ar":"العربية","tr":"Türkçe","es":"Español","de":"Deutsch","it":"Italiano","pt":"Português","nl":"Nederlands","pl":"Polski","ru":"Русский","uk":"Українська","hi":"हिन्दी","bn":"বাংলা","id":"Bahasa Indonesia","vi":"Tiếng Việt","ja":"日本語","ko":"한국어","zh":"简体中文","ur":"اردو"},pending=()=>false}={}) {
   const switcher=document.querySelector('[data-switch]');
   const language=document.querySelector('[data-language]');
   const theme=document.querySelector('[data-theme-toggle]');
@@ -48,6 +48,7 @@ export function mountFrame(w,{languages={en:'English'},pending=()=>false}={}) {
     switcher.addEventListener('click',prepare);
   }
   if(language){
+    language.replaceChildren();
     language.ariaLabel=w.language;
     language.title=w.language;
     for(const [id,name] of Object.entries(languages)){
@@ -56,6 +57,7 @@ export function mountFrame(w,{languages={en:'English'},pending=()=>false}={}) {
     }
     language.value=document.documentElement.lang;
     language.onchange=()=>{
+      if(onLanguage)return onLanguage(language.value);
       const url=new URL(location.href);
       url.searchParams.set('lang',language.value);
       try{localStorage.setItem('loadout.language',language.value);}catch{}

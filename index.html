@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
+  <script src="/language-start.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f5">
   <title>ViewAfter · See a proposed building</title>
@@ -21,8 +22,10 @@
   <meta name="twitter:title" content="ViewAfter">
   <meta name="twitter:description" content="See a new building from your window before it goes up.">
   <meta name="twitter:image" content="https://viewafter.deadlymind.com/share.png">
+  <meta name="twitter:image:alt" content="Estimate of a proposed building among rooftops.">
   <link rel="icon" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="/locale.css">
 </head>
 <body>
 <a class="skip" href="#tool">Skip to the view</a>
@@ -55,7 +58,7 @@
           <div id="photoZoom" hidden><div class="zoom"><button aria-label="Zoom in" id="photoIn">+</button><button aria-label="Zoom out" id="photoOut">−</button><button aria-label="Fit to frame" id="photoFit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M9 12H15M12 9V15"/></svg></button></div></div>
         </div>
       </div>
-      <div id="wipe"><button id="after">After</button><input type="range" value="35" id="compare" aria-label="Compare after and before" min="0" max="100"><button id="before">Before</button></div>
+      <div id="wipe" dir="ltr"><button id="after">After</button><input type="range" value="35" id="compare" aria-label="Compare after and before" min="0" max="100"><button id="before">Before</button></div>
       <div id="reading" aria-live="polite"><strong id="metrics"></strong><button id="save"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2V16M6 10L12 16L18 10M3 16V21H21V16"/></svg>Save image</button></div>
       <p role="alert" id="warning"></p>
       <div class="actions"><button id="sun">Sunlight</button><button id="print">Print comparison</button></div>
@@ -71,7 +74,7 @@
           <h3>Find your window</h3>
           <form id="search">
             <label for="query">Nearby landmark or coordinates</label>
-            <div class="row"><input id="query" placeholder="Town hall, city" maxlength="160" autocomplete="off"><button class="dark" id="find">Find</button></div>
+            <div class="row"><input id="query" dir="auto" placeholder="Town hall, city" maxlength="160" autocomplete="off"><button class="dark" id="find">Find</button></div>
           </form>
           <div id="places"></div>
           <p>Find sends names to Nominatim and requests area tiles from OpenFreeMap. Avoid personal details. Coordinates skip name search.</p><p><a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a> (© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>)</p>
@@ -129,7 +132,7 @@
   </div>
 </main>
 <dialog id="sunlight">
-  <form method="dialog"><button>Close</button></form>
+  <form method="dialog"><button>Close</button><label class="language"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3Z"/></svg><select data-choose aria-label="Language"></select></label></form>
   <h2>Sunlight at the window</h2>
   <p>Each dot samples one hour on the 15th of the month. Solar noon is 12, which can differ from clock time. Only the proposed buildings count. Trees, current buildings and clouds may already block the sun.</p>
   <label>Latitude in degrees, south negative<input type="number" step="any" min="-90" max="90" inputmode="decimal" id="latitude"></label>
@@ -145,7 +148,7 @@
 <section id="sheet"></section>
 <footer><span>Photos stay on this device.</span><button id="privacy">Privacy</button><button id="erase">Clear data &amp; reset</button><a href="https://github.com/Deadlymind/viewafter">GitHub</a><a href="https://deadlymind.com/en/loadout">Loadout ↗</a></footer>
 <dialog id="guide">
-  <form method="dialog"><button>Close</button></form>
+  <form method="dialog"><button>Close</button><label class="language"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3Z"/></svg><select data-choose aria-label="Language"></select></label></form>
   <h2>How it works</h2>
   <ol>
     <li>Choose an uncropped photo taken with a regular lens. The example is a computer drawing.</li>

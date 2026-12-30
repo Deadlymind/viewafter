@@ -15,7 +15,7 @@ export async function brackets(){
     const items=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
     while(items.nextNode()){
       const parent=items.currentNode.parentElement
-      if(parent.closest('script,noscript,#hours,.printedHours,[data-language]'))continue
+      if(parent.closest('script,noscript,#hours,.printedHours,[data-language],[data-choose]'))continue
       check(items.currentNode.nodeValue)
     }
     for(const el of document.querySelectorAll('[placeholder],[title],[aria-label],[alt]')){

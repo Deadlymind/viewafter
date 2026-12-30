@@ -1,7 +1,8 @@
-import english from './en.mjs'
 import {render} from './screen.mjs'
 
-export const locale='en'
+export let locale='en'
+const early=await globalThis.loadoutWords
+const english=async()=>({lang:'en',words:(await import('./en.mjs')).default,forms:{}})
 export const pseudo=typeof location!=='undefined' && new URL(location.href).searchParams.get('lang')==='zz'
 
 const wrap=text=>pseudo?'⟦'+text+'⟧':text
@@ -11,18 +12,21 @@ function visit(obj,convert){
   return typeof obj==='string'?convert(obj):obj
 }
 export function escape(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
-export function textFor(table,language){
+export function textFor(table,language,forms={}){
+  const rtl=language==='ar'||language==='ur'
   const number=new Intl.NumberFormat(language,{maximumFractionDigits:2,useGrouping:false})
   const fixed=new Intl.NumberFormat(language,{minimumFractionDigits:1,maximumFractionDigits:1})
   const percent=new Intl.NumberFormat(language,{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1})
   const rules=new Intl.PluralRules(language)
   const fill=(key,params)=>{
-    const msg=table[key]
-    const pattern=typeof msg==='object'?(msg[rules.select(params.count)]??msg.other):msg
+    const alternatives=forms[key]
+    const pattern=alternatives?.[rules.select(params.count)]??alternatives?.other??table[key]
     return pattern.replace(/\{(\w+)\}/g,(_,name)=>{
       const value=params[name]
       if(value===undefined)throw Error(key+'/'+name)
-      return typeof value==='number'?number.format(value):value
+      const v=typeof value==='number'?number.format(value):String(value)
+      const quantity=typeof value==='number'||['distance','percent','east','north'].includes(name)
+      return rtl&&quantity?'\u2066'+v+'\u2069':v
     })
   }
   return {...table, numeric:value=>number.format(value),
@@ -44,6 +48,21 @@ export function textFor(table,language){
     next:i=>[null,table.nextCorners,table.nextBuilding,table.nextEstimate,table.nextEstimate][i]
   }
 }
-export const words=textFor(visit(english,wrap),locale)
-export const pageMarkup=modern=>render(visit(words,escape),modern)
+// Keep this object stable so running editor and canvas handlers see the new strings.
+export const words={}
+export function usePack({lang,words:table,forms}){
+  locale=lang
+  Object.assign(words,textFor(visit(table,wrap),locale,visit(forms||{},wrap)))
+}
+usePack(early||await english())
+export function pageMarkup(modern,table=words){return render(visit(table,escape),modern)}
 export const markup=pageMarkup(typeof document!=='undefined'&&document.documentElement.dataset.look==='new')
+
+export async function choose(lang){
+  if(lang==='en')return english()
+  const response=await fetch('/locales/'+lang+'.json',{credentials:'omit',signal:AbortSignal.timeout(800)})
+  if(!response.ok)throw Error('Locale')
+  const pack=await response.json()
+  if(!pack.words || pack.lang!==lang)throw Error('Locale')
+  return pack
+}

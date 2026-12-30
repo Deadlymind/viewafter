@@ -5,6 +5,7 @@ export function render(w,modern=false){
   const {steps}=w
   const actions=`  <button id="help">${w.guide}</button>
   <button id="pick" class="dark">${icon('M3 5H9L11 3H15L17 5H22V21H3ZM17 13A5 5 0 1 0 7 13A5 5 0 1 0 17 13')}${w.pick}</button>`
+  const chooser=`<label class="language">${icon('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3Z')}<select data-choose aria-label="${w.language}"></select></label>`
   const theme=`<button data-theme-toggle aria-label="${w.nightMode}">${icon('M20 13A8 8 0 0 1 10 4a8.5 8.5 0 1 0 10 9Z')}${icon('M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5')}</button>`
   const zoom=id=>'<div class="zoom"><button aria-label="'+w.zoomIn+'" id="'+id+'In">+</button><button aria-label="'+w.zoomOut+'" id="'+id+'Out">−</button><button aria-label="'+w.fitFrame+'" id="'+id+'Fit">'+icon(stepIcons[2])+'</button></div>'
   return `
@@ -37,7 +38,7 @@ ${modern?theme:''}
           <div id="photoZoom" hidden>${zoom('photo')}</div>
         </div>
       </div>
-      <div id="wipe"><button id="after">${w.after}</button><input type="range" value="35" id="compare" aria-label="${w.compare}" min="0" max="100"><button id="before">${w.before}</button></div>
+      <div id="wipe" dir="ltr"><button id="after">${w.after}</button><input type="range" value="35" id="compare" aria-label="${w.compare}" min="0" max="100"><button id="before">${w.before}</button></div>
       <div id="reading" aria-live="polite"><strong id="metrics"></strong><button id="save">${icon('M12 2V16M6 10L12 16L18 10M3 16V21H21V16')}${w.saveImage}</button></div>
       <p role="alert" id="warning"></p>
       <div class="actions"><button id="sun">${w.sunlight}</button><button id="print">${w.print}</button></div>
@@ -53,7 +54,7 @@ ${modern?theme:''}
           <h3>${w.window}</h3>
           <form id="search">
             <label for="query">${w.query}</label>
-            <div class="row"><input id="query" placeholder="${w.placeholder}" maxlength="160" autocomplete="off"><button class="dark" id="find">${w.find}</button></div>
+            <div class="row"><input id="query" dir="auto" placeholder="${w.placeholder}" maxlength="160" autocomplete="off"><button class="dark" id="find">${w.find}</button></div>
           </form>
           <div id="places"></div>
           <p>${w.searchNotice}</p><p><a href="https://operations.osmfoundation.org/policies/nominatim/">${w.nominatim}</a> (© <a href="https://www.openstreetmap.org/copyright">${w.contributors}</a>)</p>
@@ -111,7 +112,7 @@ ${modern?theme:''}
   </div>
 </main>
 <dialog id="sunlight">
-  <form method="dialog"><button>${w.close}</button></form>
+  <form method="dialog"><button>${w.close}</button>${chooser}</form>
   <h2>${w.sunTitle}</h2>
   <p>${w.sunInfo}</p>
   <label>${w.latitude}<input type="number" step="any" min="-90" max="90" inputmode="decimal" id="latitude"></label>
@@ -127,7 +128,7 @@ ${modern?theme:''}
 <section id="sheet"></section>
 <footer><span>${w.stay}</span><button id="privacy">${w.privacy}</button><button id="erase">${w.erase}</button><a href="https://github.com/Deadlymind/viewafter">${w.github}</a><a href="https://deadlymind.com/en/loadout">${w.loadout}</a></footer>
 <dialog id="guide">
-  <form method="dialog"><button>${w.close}</button></form>
+  <form method="dialog"><button>${w.close}</button>${chooser}</form>
   <h2>${w.how}</h2>
   <ol>
     <li>${w.guidePhoto}</li>

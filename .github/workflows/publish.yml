@@ -29,6 +29,7 @@ jobs:
             node --input-type=module --check < "$file" || exit 1
           done
           node --check sw.js
+          node --check language-start.js
 
       - name: Check 100 noisy camera fits
         run: |
@@ -50,7 +51,8 @@ jobs:
       - name: Prepare static files for both designs
         run: |
           mkdir site
-          cp -r index.html 404.html style.css new.css icon.svg search.json src sw.js app.webmanifest icon-*.png share.png preview.webp new-preview.webp _new fonts site/
+          cp -r index.html 404.html style.css new.css icon.svg search.json src sw.js app.webmanifest icon-*.png share.png preview.webp new-preview.webp _new fonts language-start.js locale.css locales social site/
+          node tools/pages.mjs
       - name: Exercise both designs with Caddy
         run: |
           echo "127.0.0.1 viewafter.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
@@ -62,6 +64,7 @@ jobs:
             sleep 1
           done
           node test/design.mjs
+          node test/languages.mjs
       - name: Pack the site
         run: |
           tar -czf site.tar.gz -C site $(ls site)

@@ -20,6 +20,14 @@ The header switches designs. A cookie remembers a switch to the new design for o
 
 Use Node 22 or newer. Run `node tools/serve.mjs` in this folder, then open [the local app](http://127.0.0.1:4408/). There is no package install or build. Use localhost or HTTPS so the service worker can keep the app available offline.
 
+## Choose a language
+
+Use the globe in the header, guide or sunlight panel to choose among 20 languages. Switching in place keeps the open study, unsaved edits and undo history. The language also applies to the saved estimate label and printed report. The photo, plan orientation and physical comparison slider stay in place when the interface reads right to left.
+
+The page checks an explicit `?lang=ar` or other supported code, then your last choice in `loadout.language`, then the browser languages, with English as the fallback. Once the service worker has saved the language, it and English are available offline.
+
+The release workflow runs `node tools/pages.mjs` to create translated pages and link previews for both designs. `node test/words.mjs` checks translation keys, placeholders, generated pages and metadata. `test/languages.mjs` exercises the packed pages under Caddy in CI, including photo and study exports in Arabic, Japanese, Russian, German and Hindi.
+
 ## Use your photo
 
 1. Choose **Use a photo**. Pick a JPEG, PNG or WebP file, or take a photo if your phone offers that option. Use an uncropped, regular-lens photo. Limits are 24 MiB, 50 megapixels, at least 48 pixels on each side and an aspect ratio no wider or taller than 5 to 1. The longest side is reduced to 2,400 pixels.
@@ -51,4 +59,4 @@ The current photo, editing state and service answers stay in this browser in Ind
 - A submitted place name goes to [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Avoid confidential or personal information. No autocomplete. Exact coordinates skip geocoding. Each uncached search uses one request. Results are cached for 30 days and requests are spaced by at least 1.2 seconds on the same device where browser storage and locks are available.
 - **The [usage policy](https://operations.osmfoundation.org/policies/nominatim/) limits the entire application to one request per second across all visitors.** A browser cannot coordinate unrelated visitors. A big crowd needs another service. Before wider use, serve a different compatible endpoint in `search.json` or disable name lookup with `{"endpoint":""}`. The configuration is read afresh on each uncached lookup.
 - Loading a place sends tile coordinates for the surrounding area to [OpenFreeMap](https://openfreemap.org/). Both services see the usual request information including IP and referring site. Existing plans and the grid work offline. New map areas need a connection. Map data © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The vector tile decoder is adapted from the author's Down My Street.
-- English interface text lives in `src/en.mjs`. Test missing words with `?lang=zz`. The classic page uses system fonts. The waterfront design includes [Sora](fonts/sora.OFL.txt) under the SIL Open Font License. The illustrations are drawn in code.
+- English interface text lives in `src/en.mjs` and translations in `locales`. Test missing words with `?lang=zz`. The classic page uses system fonts. The waterfront design includes [Sora](fonts/sora.OFL.txt) under the SIL Open Font License. The illustrations are drawn in code.
