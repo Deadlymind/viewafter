@@ -68,7 +68,7 @@
             <div class="row"><input id="query" placeholder="Town hall, city" maxlength="160" autocomplete="off"><button class="dark" id="find">Find</button></div>
           </form>
           <div id="places"></div>
-          <p>Find sends names to <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a> (© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>). Avoid personal details. Coordinates skip search. Loading a plan asks OpenFreeMap for area tiles.</p>
+          <p>Find sends names to Nominatim and requests area tiles from OpenFreeMap. Avoid personal details. Coordinates skip name search.</p><p><a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a> (© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>)</p>
           <button id="grid">Use a blank metre grid</button>
           <div class="fields"><label>Floor<input id="floor" type="number" min="0" max="200" step="1" required inputmode="decimal"></label><label>Eye height (m)<input id="eye" type="number" min="0.1" max="1000" step="any" required inputmode="decimal"></label></div>
           <p>Ground is 0. Allow 3 m per floor plus 1.5 m for the camera. Adjust the total above ground.</p>
@@ -142,18 +142,18 @@
   <form method="dialog"><button>Close</button></form>
   <h2>How it works</h2>
   <ol>
-    <li>Choose a photo or use your phone’s camera in the file picker. Use a regular lens and an uncropped image. The example is a computer drawing.</li>
-    <li>Find a public landmark nearby, enter latitude, longitude or use a measured grid. Drag the plan and zoom right in. Tap the window precisely. A single metre can shift the estimate.</li>
-    <li>Match four corners, left to right. A tap near a mapped corner snaps to it. Verify every roof height. Enter ground offsets from ground beneath the window, in metres.</li>
-    <li>Trace the proposed building. The distance is to the nearest edge. Coverage is its visible share of the full photo after brush strokes, independent of the comparison slider.</li>
+    <li>Choose an uncropped photo taken with a regular lens. The example is a computer drawing.</li>
+    <li>Find a landmark, enter coordinates or use the metre grid. Zoom in and mark your window. A metre can shift the estimate.</li>
+    <li>Match four corners across the view. Marks snap to nearby mapped corners. Check heights and ground offsets.</li>
+    <li>Trace the building. Distance is to the nearest edge. Coverage measures the visible share of the full photo after masking.</li>
     <li>Choose a finish or add up to six buildings. Use Sunlight to see which hours they could shade.</li>
-    <li>Paint back trees. Drag the divider right for before or left for after. Save image stores the full after view.</li>
+    <li>Paint back trees. Drag right for before, left for after. Save image keeps the full after view.</li>
   </ol>
-  <p>On either canvas, aim with the arrows. Hold Shift for larger steps. Press Enter to tap or paint. Use + and − to zoom while marking. Drag to pan. The plan points north.</p>
-  <p>This is a visual estimate. Maps may be incomplete, terrain uneven and lenses distorted. The orange grid shows scale, not actual floors or windows.</p>
+  <p>Aim with arrow keys. Hold Shift for larger steps. Enter marks or paints. Use + and − to zoom while marking. Drag to pan. North is up.</p>
+  <p>Maps can be incomplete, terrain uneven and lenses distorted. The orange grid suggests scale.</p>
   <h3 id="privateNote" tabindex="-1">Privacy</h3>
-  <p>The current photo, edits and map responses stay in this browser until cleared or evicted. A search sends the typed name to Nominatim. Selecting a result or finding coordinates requests area tiles from OpenFreeMap. Both see your IP address. No photo goes to either service. No analytics. Reset clears stored work and searches. Undo keeps a copy of the study in memory until you reload or leave.</p>
-  <p>Search data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim usage policy</a></p>
+  <p>Photos, edits and maps stay in your browser. Searches send names to Nominatim. Loading a place requests area tiles from OpenFreeMap. Both services see your IP address. No analytics. Reset clears saved work and searches. Undo keeps the study in memory until you leave or reload.</p>
+  <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim usage policy</a></p>
 </dialog>
 <noscript>Turn on JavaScript to try your own photo.</noscript>
   <script type="module" src="./src/main.mjs"></script>

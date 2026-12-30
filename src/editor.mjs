@@ -96,7 +96,7 @@ export function drawPhoto(view,data,image,layer) {
     g.restore()
   } else {
     data.corners.forEach((c,i)=>{
-      if(c.tap) dot(g,view.screen(c.tap),i+1,i===data.index)
+      if(c.tap) dot(g,view.screen(c.tap),words.numeric(i+1),i===data.index)
     })
   }
   cursor(g,view,data)
@@ -149,7 +149,7 @@ export function drawMap(view,data,fit) {
       g.fillRect(x-1.5,y-1.5,3,3)
     }
     data.corners.forEach((c,i)=>{
-      if(c.place) dot(g,to(c.place),i+1,i===data.index)
+      if(c.place) dot(g,to(c.place),words.numeric(i+1),i===data.index)
     })
   }
   for(const other of data.others)path(g,other.outline.map(to),'#566680aa','#30445f',2)

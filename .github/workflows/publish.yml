@@ -35,6 +35,7 @@ jobs:
           node test/proof.mjs
           node test/town.mjs
           node test/features.mjs
+          node test/words.mjs
 
       - name: Test the studio in Chromium, Firefox and WebKit
         run: |

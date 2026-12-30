@@ -8,9 +8,11 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main><h1>ViewAfter</h1><h2></h2><a href="/"></a></main>
+  <main><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/">Open ViewAfter</a></main>
   <script type="module">
     import {words} from '/src/words.mjs'
+    document.title=words.notFound
+    document.querySelector('h1').textContent=words.name
     document.querySelector('h2').textContent=words.notFound
     document.querySelector('a').textContent=words.return
   </script>

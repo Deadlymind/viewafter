@@ -205,6 +205,6 @@ export function download(image,layer){
   const c=estimate(image,layer)
   const a=document.createElement('a')
   a.href=c.toDataURL('image/png')
-  a.download='viewafter-estimate.png'
+  a.download=words.saveName
   a.click()
 }

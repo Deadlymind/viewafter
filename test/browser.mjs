@@ -1,5 +1,6 @@
 import {chromium,firefox,webkit} from 'playwright'
 import assert from 'node:assert/strict'
+import {brackets} from './brackets.mjs'
 import {controls} from './controls.mjs'
 import {repairs,salvaged} from './regression.mjs'
 import {intercept,tile,roofs} from './answers.mjs'
@@ -45,6 +46,9 @@ for(const engine of [chromium,firefox,webkit]) {
     await page.evaluate(()=>{window.confirm=()=>true;document.querySelector('#erase').click()})
     await page.waitForFunction(()=>document.querySelector('#sample').textContent==='Generated example')
     console.log(await page.evaluate(controls))
+    await page.goto('http://127.0.0.1:4408/?lang=zz')
+    await page.waitForFunction(()=>document.querySelector('#metrics').textContent.includes('⟦'))
+    assert.deepEqual((await page.evaluate(brackets)).misses,[])
     assert.deepEqual(errors,[])
     console.log(engine.name(),'passed',result)
   } finally {

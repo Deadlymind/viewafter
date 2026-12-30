@@ -1,4 +1,4 @@
-import {words as t,markup} from './words.mjs'
+import {words as t,markup,locale,pseudo} from './words.mjs'
 import {study,assess,snap,simple,emptyCorner} from './plan.mjs'
 import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
 import {photo,download,building,applyBrush,estimate} from './picture.mjs'
@@ -16,7 +16,7 @@ const on=(id,fn)=>el(id).onclick=fn
 const pressed=(btn,value)=>btn.setAttribute('aria-pressed',String(value))
 const status=code=>text('status',t.issue[code]||'')
 document.title=t.title
-if(!document.getElementById('photo'))document.body.innerHTML=markup
+if(pseudo||!document.getElementById('photo'))document.body.innerHTML=markup
 const plan=new Viewport(el('map'),false)
 const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
@@ -80,10 +80,10 @@ function recompute() {
   show('sun',!!fit.low)
   show('print',!!fit.low && percent>0)
   if(el('sunlight').open)drawSun()
-  text('metrics',fit.low?t.results(fit.distance.toFixed(1),t.fraction(percent)):fit.camera?t.camera(fit.camera[3]):t.matched(data.corners.filter(complete).length))
+  text('metrics',fit.low?t.results(fit.distance,t.fraction(percent)):fit.camera?t.camera(fit.camera[3]):t.matched(data.corners.filter(complete).length))
   show('complete',!!fit.issue)
   const to=!data.window?1:(fit.issue==='needOutline'||fit.issue==='behind')?3:2
-  text('complete',t.steps[to]+' →')
+  text('complete',t.steps[to])
   on('complete',()=>go(to))
   let label=false
   if(fit.low && data.step!==2) {
@@ -132,7 +132,7 @@ function sync() {
   el('rise').max=Math.max(100,data.height)
   el('rise').value=data.height
   show('next',!!i)
-  text('next',i===2 && data.index<3?t.cornerNext+' →':t.next(i)+' →')
+  text('next',i===2 && data.index<3?t.cornerNext:t.next(i))
   show('editPlan',!i)
   show('photoZoom',i===2)
   el('undoBrush').disabled=el('clearBrush').disabled=!data.strokes.length
@@ -140,7 +140,7 @@ function sync() {
   show('finish',!data.done)
   el('finish').disabled=data.outline.length<3
   show('grid',!!data.map)
-  text('instruction',i===1?t.issue.rough:i===2?t.marker(data.index)+' · '+(c.place?t.meterTip(...c.place):t.plan):data.map?.title||'')
+  text('instruction',i===1?t.issue.rough:i===2?t.location(t.marker(data.index),c.place?t.meterTip(...c.place):t.plan):data.map?.title||'')
   recompute()
 }
 function change() {sync(); persist()}
@@ -255,7 +255,7 @@ on('export',()=>{
   try{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(archive(data,photoRecord))
-    a.download='study.viewafter'
+    a.download=t.studyName
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch{status('tooBig')}
@@ -445,14 +445,14 @@ interact(frame,{
   finish(){activeStroke=null;change()}
 })
 
-const monthName=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'})
+const monthName=new Intl.DateTimeFormat(locale,{month:'short',timeZone:'UTC'})
 const month=i=>monthName.format(Date.UTC(2027,i,15))
 function chartText(rows){
   const times=[]
   rows.forEach((row,m)=>row.forEach((v,h)=>{
     if(v==='blocked')times.push(t.sampleDate(month(m),h))
   }))
-  return times.length?new Intl.ListFormat('en').format(times):t.noShade
+  return times.length?new Intl.ListFormat(locale).format(times):t.noShade
 }
 function drawSun(){
   const valid=data.latitude!==null
@@ -470,7 +470,7 @@ function drawSun(){
     grid.append(s)
   }
   cell('')
-  for(let h=0;h<24;h++)cell(h%3?'':String(h))
+  for(let h=0;h<24;h++)cell(h%3?'':t.numeric(h))
   rows.forEach((row,i)=>{
     cell(month(i))
     for(const v of row)cell('',v)
@@ -517,7 +517,7 @@ function sheet(){
     chart.dir='ltr'
     const cell=(label,shade)=>{line('span',label,chart).className=shade||''}
     cell('\u00a0')
-    for(let h=0;h<24;h++)cell(h)
+    for(let h=0;h<24;h++)cell(t.numeric(h))
     rows.forEach((row,i)=>{
       cell(month(i))
       for(const key of row)cell(key==='blocked'?'×':key==='clear'?'○':'–',key)
