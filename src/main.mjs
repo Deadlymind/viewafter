@@ -1,9 +1,11 @@
 import {words as t,markup} from './words.mjs'
 import {study,assess,snap,simple,emptyCorner} from './plan.mjs'
 import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
-import {photo,download,building,applyBrush} from './picture.mjs'
+import {photo,download,building,applyBrush,estimate} from './picture.mjs'
 import {read,save,forget,encodePhoto,readPhoto} from './storage.mjs'
 import {places,neighbourhood} from './map.mjs'
+import {archive,unpack,activate,proposals} from './projects.mjs'
+import {year} from './sun.mjs'
 import {validate} from './validate.mjs'
 import {example} from './example.mjs'
 
@@ -20,7 +22,7 @@ const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
 const corner=()=>data.corners[data.index]
 const complete=c=>c.tap && c.place && (!c.roof || c.height)
-let pendingPhoto, photoRecord, lookup, fileNumber=0
+let pendingPhoto, photoRecord=null, lookup, fileNumber=0
 const undo=[]
 function remember(){
   undo.push({data:structuredClone(data),record:photoRecord})
@@ -75,6 +77,9 @@ function recompute() {
   show('wipe',!data.step && !!fit.low)
   show('divider',!data.step && !!fit.low && data.split>0 && data.split<100)
   show('save',!!fit.low && data.step!==2 && percent>0)
+  show('sun',!!fit.low)
+  show('print',!!fit.low && percent>0)
+  if(el('sunlight').open)drawSun()
   text('metrics',fit.low?t.results(fit.distance.toFixed(1),t.fraction(percent)):fit.camera?t.camera(fit.camera[3]):t.matched(data.corners.filter(complete).length))
   show('complete',!!fit.issue)
   const to=!data.window?1:(fit.issue==='needOutline'||fit.issue==='behind')?3:2
@@ -115,6 +120,15 @@ function sync() {
     tall:data.height,grade:data.grade,known:c.height,offset:c.grade,brush:data.brush})) {
     if(document.activeElement!==el(id)) el(id).value=val??''
   }
+  show('buildings',i===0||i===3)
+  show('chooseSite',!!data.others.length)
+  const all=proposals(data)
+  if(el('site').length!==all.length)
+    el('site').replaceChildren(...all.map((_,j)=>new Option(t.building(j+1),j)))
+  el('site').value=data.active
+  el('finishType').value=data.finish
+  show('deleteSite',!!data.others.length)
+  show('addSite',all.length<6)
   el('rise').max=Math.max(100,data.height)
   el('rise').value=data.height
   show('next',!!i)
@@ -130,7 +144,9 @@ function sync() {
   recompute()
 }
 function change() {sync(); persist()}
-function go(i) {
+let scene=0
+function go(i,back=false) {
+  if(!back && data.step!==i)history.pushState({step:i,scene},'')
   status()
   data.step=i
   frame.reset()
@@ -138,7 +154,13 @@ function go(i) {
   change()
   if(innerWidth<900) document.querySelector('nav').scrollIntoView({block:'start'})
 }
+window.addEventListener('popstate',event=>{
+  const state=event.state
+  if(state?.scene===scene && Number.isInteger(state.step)&&state.step>=0&&state.step<=4)go(state.step,true)
+})
 function start(next,img,record) {
+  scene++
+  history.replaceState({step:next.step,scene},'')
   cancel()
   el('places').replaceChildren()
   el('query').value=''
@@ -181,6 +203,63 @@ on('after',()=>{data.split=0;change()})
 for(const b of document.querySelectorAll('[data-step]')) b.onclick=()=>go(Number(b.dataset.step))
 for(const b of document.querySelectorAll('[data-index]')) b.onclick=()=>{data.index=Number(b.dataset.index);status();change()}
 on('help',()=>el('guide').showModal())
+on('privacy',()=>{
+  el('guide').showModal()
+  el('privateNote').focus()
+})
+on('addSite',()=>{
+  if(!data.done){status('more'); return}
+  remember()
+  const all=proposals(data)
+  all.push({height:24,grade:0,done:false,outline:[],finish:data.finish})
+  activate(data,all,all.length-1)
+  go(3)
+})
+on('deleteSite',()=>{
+  remember()
+  const all=proposals(data)
+  all.splice(data.active,1)
+  activate(data,all,Math.min(all.length-1,data.active))
+  change()
+})
+el('site').onchange=()=>{
+  if(!data.done){el('site').value=data.active;status('more');return}
+  activate(data,proposals(data),Number(el('site').value))
+  status()
+  change()
+}
+el('finishType').onchange=()=>{
+  data.finish=el('finishType').value
+  change()
+}
+on('open',()=>el('project').click())
+el('project').onchange=async e=>{
+  const [file]=e.target.files
+  e.target.value=''
+  if(!file)return
+  cancel()
+  const id=fileNumber
+  status('loading')
+  try{
+    const {data:next,blob}=await unpack(file)
+    const img=blob?await photo(blob):example()
+    const record=blob?await encodePhoto(blob):null
+    if(id!==fileNumber)return
+    if(!confirm(t.importConfirm)){status();return}
+    remember()
+    start(next,img,record)
+    status('opened')
+  }catch{if(id===fileNumber)status('badStudy')}
+}
+on('export',()=>{
+  try{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(archive(data,photoRecord))
+    a.download='study.viewafter'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }catch{status('tooBig')}
+})
 on('pick',()=>el('file').click())
 on('erase',async ()=>{
   if(!confirm(t.clear))return
@@ -251,6 +330,9 @@ function setMap(map) {
   cancel()
   remember()
   data.map=map
+  data.latitude=map?.lat??null
+  data.others=[]
+  data.active=0
   data.window=null
   data.outline=[]
   data.done=false
@@ -362,6 +444,89 @@ interact(frame,{
   render:draw,
   finish(){activeStroke=null;change()}
 })
+
+const monthName=new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'})
+const month=i=>monthName.format(Date.UTC(2027,i,15))
+function chartText(rows){
+  const times=[]
+  rows.forEach((row,m)=>row.forEach((v,h)=>{
+    if(v==='blocked')times.push(t.sampleDate(month(m),h))
+  }))
+  return times.length?new Intl.ListFormat('en').format(times):t.noShade
+}
+function drawSun(){
+  const valid=data.latitude!==null
+  show('missingLatitude',!valid)
+  show('chart',valid)
+  show('demoLatitude',data.demo&&data.latitude===-60)
+  if(!valid)return
+  const rows=year(data)
+  const grid=el('hours')
+  grid.replaceChildren()
+  const cell=(label,name='')=>{
+    const s=document.createElement('span')
+    s.textContent=label||'\u00a0'
+    s.className=name
+    grid.append(s)
+  }
+  cell('')
+  for(let h=0;h<24;h++)cell(h%3?'':String(h))
+  rows.forEach((row,i)=>{
+    cell(month(i))
+    for(const v of row)cell('',v)
+  })
+  text('shadeTimes',chartText(rows))
+}
+on('sun',()=>{
+  el('latitude').value=data.latitude??''
+  drawSun()
+  el('sunlight').showModal()
+})
+el('latitude').oninput=e=>{
+  data.latitude=e.target.validity.valid&&e.target.value!==''?Number(e.target.value):null
+  drawSun()
+  persist()
+}
+function sheet(){
+  const print=el('sheet')
+  print.replaceChildren()
+  const line=(tag,s,parent=print)=>{
+    const node=document.createElement(tag)
+    node.textContent=s
+    parent.append(node)
+    return node
+  }
+  line('h2',t.reportTitle)
+  if(!fit?.low||!percent){line('p',t.emptyReport);return}
+  const pictures=line('div','')
+  for(const id of ['before','after']){
+    const fig=line('figure','',pictures)
+    fig.append(estimate(image,id==='after'?layer:null))
+    line('figcaption',el(id).textContent,fig)
+  }
+  line('h3',el('metrics').textContent)
+  line('p',el('warning').textContent)
+  line('p',t.cameraLine(data.eye,data.floor))
+  proposals(data).forEach((s,i)=>line('p',t.siteLine(i+1,s.height,s.grade,t.material[s.finish])))
+  line('p',t.assumptions)
+  if(data.latitude!==null){
+    const rows=year(data)
+    line('p',t.sunAssumption(data.latitude))
+    const chart=line('div','')
+    chart.className='printedHours'
+    chart.dir='ltr'
+    const cell=(label,shade)=>{line('span',label,chart).className=shade||''}
+    cell('\u00a0')
+    for(let h=0;h<24;h++)cell(h)
+    rows.forEach((row,i)=>{
+      cell(month(i))
+      for(const key of row)cell(key==='blocked'?'×':key==='clear'?'○':'–',key)
+    })
+  }
+}
+addEventListener('beforeprint',sheet)
+addEventListener('afterprint',()=>el('sheet').replaceChildren())
+on('print',()=>window.print())
 
 const draft=await read('study')
 const {data:saved,repaired}=draft?validate(draft):{}

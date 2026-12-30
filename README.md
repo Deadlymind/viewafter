@@ -1,6 +1,14 @@
 # ViewAfter
 
-Preview a proposed building from a window. Start with the illustrated neighbourhood, change the height, drag the comparison line and save an **Estimate** PNG. The example is drawn by code. The orange block represents the outline and height you enter. Its grid suggests scale.
+[Open ViewAfter](https://viewafter.deadlymind.com/)
+
+Preview a proposed building from a window. Start with the illustrated neighbourhood, change the height, drag the comparison line and save an **Estimate** PNG. The example is drawn by code. The orange block represents the outline and height you enter. Its grid suggests scale. Brick, glass and plaster give other illustrative finishes.
+
+### Compare proposals
+
+- Add up to six buildings. Finish each outline before switching to another building. The nearest edge distance and combined visible area cover all buildings. Surfaces draw from far to near by nearest edge, so interlocking or overlapping footprints can appear in the wrong order.
+- **Sunlight** shows one hourly sample on the 15th of each month in local apparent solar time. Solar noon is 12. Latitude comes from the selected location or manual entry. The example uses a fictional site at 60° south. A simple circular orbit and a 23.44° axial tilt give a seasonal approximation. A ray from eye height is tested against each solid building. The test ignores weather, refraction, existing obstacles, terrain between sites, the frame of the window and its orientation. Brief shadows between samples can be missed.
+- **Print comparison** or the browser print command lays out a single sheet with both images, dimensions, assumptions and the hour grid if latitude is known. **Save study** writes a portable `.viewafter` file (48 MiB limit) with the resized photo, map, site location if used and edits. Open it locally with **Open study**. Treat the file as private.
 
 ## Run locally
 
@@ -24,13 +32,15 @@ Run `node test/proof.mjs` for the small deterministic proof. Seed 4408 produced 
 
 An independent ray-basis renderer sets the truth for horizontal fields of view from 50° to 80°, floors 1–10, four image formats, arbitrary bearing, pitch from −10° to 4° and roll within ±5°. Known roofs span 25–175 m, target centres 40–140 m. Four well-separated matches receive independent Gaussian noise of 0.5% of image width on each image axis and 1 m on roof heights. Observed sample deviations were 0.506% and 0.967 m. No camera parameters or target projections are passed into the solver.
 
-The local Chrome check used generated images and a saved synthetic vector tile. The workflow runs the proof and Playwright checks in Chromium, Firefox and WebKit on every push to main, then updates the `live` release. Browser checks use saved responses only. The release alone does not host the app.
+A second test checks 30 windows in a single synthetic town. All 30 normal views were within 18 pixels at a width of 1,600. Moving one tap 96 pixels horizontally gave a warning in 30/30 cases. The suspected pair is the one whose removal best explains the others. Slight or consistent mistakes can still escape. A separate axis-aligned reference checked 1,440 ray intersections. Run `node test/town.mjs` and `node test/features.mjs`.
+
+The local Chrome check used generated images and a saved synthetic vector tile. The workflow runs the proof and Playwright checks in Chromium, Firefox and WebKit on every push to next and main. Only main updates the `live` release. Browser checks use saved responses only. The release alone does not host the app.
 
 **Still untested** are a real window photo against a building of known height, real phone camera pickers, live map and geocoder replies, and the effect of real sloping ground or lens distortion. Browser automation does not establish physical accuracy.
 
 ## Privacy, data and service limits
 
-The current photo, editing state and service answers stay in this browser in IndexedDB. Images are redrawn before storage. The browser may evict local data. Export an image before clearing the draft. Clear data & reset removes the draft and cached responses. No photos are uploaded and there is no tracking.
+The current photo, editing state and service answers stay in this browser in IndexedDB. Images are redrawn before storage. The browser may evict local data. Export an image before clearing the draft. Clear data & reset removes the draft and cached responses. Undo restores the previous study during this visit, including the photo. It does not recover service caches. The session history keeps up to ten undo steps in memory. Close or reload the tab to drop this history. No photos are uploaded and there is no tracking.
 
 - A submitted place name goes to [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Avoid confidential or personal information. No autocomplete. Exact coordinates skip geocoding. Each uncached search uses one request. Results are cached for 30 days and requests are spaced by at least 1.2 seconds on the same device where browser storage and locks are available.
 - **The [usage policy](https://operations.osmfoundation.org/policies/nominatim/) limits the entire application to one request per second across all visitors.** A browser cannot coordinate unrelated visitors. A big crowd needs another service. Before wider use, serve a different compatible endpoint in `search.json` or disable name lookup with `{"endpoint":""}`. The configuration is read afresh on each uncached lookup.

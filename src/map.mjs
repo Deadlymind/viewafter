@@ -47,7 +47,7 @@ export async function places(input,signal) {
 export async function neighbourhood({lat,lon,title},signal) {
   const size = metresAt(lat)
   const [ox,oy] = toWorld(lat,lon)
-  const map = {title, blocks:[], roads:[], water:[], greens:[]}
+  const map = {title,lat, blocks:[], roads:[], water:[], greens:[]}
   const template = await cached(SOURCE,async ()=>{
     const json = await (await request(SOURCE,signal)).json()
     const t = json.tiles[0]

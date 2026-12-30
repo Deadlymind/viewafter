@@ -152,6 +152,7 @@ export function drawMap(view,data,fit) {
       if(c.place) dot(g,to(c.place),i+1,i===data.index)
     })
   }
+  for(const other of data.others)path(g,other.outline.map(to),'#566680aa','#30445f',2)
   const outline=data.outline.map(to)
   path(g,outline,data.done?'#ff662eaf':null,'#cb4011',2,data.done)
   if(data.step===3 || !data.step) for (const p of outline) dot(g,p,null,true)

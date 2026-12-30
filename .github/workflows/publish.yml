@@ -34,6 +34,7 @@ jobs:
         run: |
           node test/proof.mjs
           node test/town.mjs
+          node test/features.mjs
 
       - name: Test the studio in Chromium, Firefox and WebKit
         run: |
@@ -48,7 +49,7 @@ jobs:
       - name: Pack the site
         run: |
           mkdir site
-          cp -r index.html 404.html style.css preview.webp icon.svg sw.js search.json src site
+          cp -r index.html 404.html style.css preview.webp share.png icon-*.png app.webmanifest icon.svg sw.js search.json src site
           tar -czf site.tar.gz -C site $(ls site)
           sha256sum site.tar.gz | cut -d' ' -f1 > site.sha256
 

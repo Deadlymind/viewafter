@@ -1,5 +1,6 @@
 import {chromium,firefox,webkit} from 'playwright'
 import assert from 'node:assert/strict'
+import {controls} from './controls.mjs'
 import {repairs,salvaged} from './regression.mjs'
 import {intercept,tile,roofs} from './answers.mjs'
 import {checkStudy,checkRestored} from './study.mjs'
@@ -41,6 +42,9 @@ for(const engine of [chromium,firefox,webkit]) {
     assert.ok(Object.values(checks).every(Boolean),JSON.stringify(checks))
     await page.reload()
     await page.waitForFunction(salvaged)
+    await page.evaluate(()=>{window.confirm=()=>true;document.querySelector('#erase').click()})
+    await page.waitForFunction(()=>document.querySelector('#sample').textContent==='Generated example')
+    console.log(await page.evaluate(controls))
     assert.deepEqual(errors,[])
     console.log(engine.name(),'passed',result)
   } finally {

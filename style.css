@@ -188,3 +188,42 @@ button svg{flex-shrink:0}
 #find{flex-basis:auto}
 .zoom button{width:44px}
 #art{direction:ltr}
+
+.skip{position:absolute;top:-100px;background:white;padding:10px;z-index:20}
+.skip:focus{top:0}
+select{display:block;width:100%;min-height:44px;margin-top:6px;padding:6px;border:1px solid #bbbdb5;color:var(--ink);background:var(--paper);font:inherit;border-radius:5px}
+.choices{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.choices label{flex:1 1 120px;min-width:0}
+#buildings .row>button{flex:1 1 auto}
+#privacy{background:none;border:none;text-decoration:underline;font:inherit;padding:0}
+.actions,.portable,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.visual .actions{margin-top:12px}
+.portable{margin:18px 0;font-size:14px;color:var(--sub);gap:16px}
+#sunlight{max-width:min(610px,96vw);padding:clamp(12px,3vw,28px)}
+#latitude{max-width:170px}
+#hours{display:grid;grid-template-columns:3.2em repeat(24,minmax(0,1fr));align-items:center;font-size:12px;gap:2px;line-height:1.55;margin:12px 0}
+#hours span[class]:not([class=""]),.legend span:before{background:var(--tone);height:15px;border-radius:2px}
+.legend span:before{content:'';display:inline-block;margin-right:6px;width:15px;vertical-align:middle}
+.blocked{--tone:#983808}
+.clear{--tone:#ffbd36}
+.night{--tone:#cbd1db}
+#sheet{display:none}
+@media print{
+  @page{margin:14mm}
+  html,body{background:white!important;color:black!important;padding:0!important;margin:0!important}
+  body>*:not(#sheet),body:before{display:none!important}
+  #sheet{display:block;font:11pt/1.25 Arial,sans-serif}
+  #sheet div{display:flex;gap:4mm;margin-block:6mm}
+  #sheet figure{margin:0;flex:1;min-width:0}
+  #sheet canvas{width:100%;height:76mm;object-fit:contain;object-position:left center}
+  #sheet p,#sheet h3,#sheet figcaption{margin:2.5mm 0}
+}
+
+@media print{
+  #sheet div.printedHours{display:grid;grid-template-columns:2.7em repeat(24,minmax(0,1fr));font-size:8pt;line-height:1.2;gap:1pt;margin:2mm 0}
+  .printedHours span{background:var(--tone);text-align:center;print-color-adjust:exact}
+  .printedHours .blocked{color:#fff;background:#482200}
+  #sheet canvas{height:auto;max-height:65mm}
+  #sheet h2{font-size:19pt}
+  #sheet h3{font-size:14pt}
+}

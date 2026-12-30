@@ -6,6 +6,7 @@ export function emptyCorner() {
 
 export function study(demo) {
   const data = {
+    finish:'model', active:0, others:[], latitude:demo?-60:null,
     demo, floor:5, eye:16.5, window:null, height:34, grade:0,
     corners:Array.from({length:4},emptyCorner), outline:[], done:false,
     map:null, strokes:[], split:35, brush:3, index:0, step:demo ? 0 : 1
@@ -76,7 +77,20 @@ export function assess(data) {
     fit.suspect=scores.indexOf(Math.min(...scores))
   }
   if (!data.done) return {issue:'needOutline', ...fit, warning}
-  const base = data.grade - data.eye
+  const result=projectSite(data,data,fit)
+  if(result.issue)return {...fit,...result,warning}
+  result.parts=[{site:data,fit:{...result,...fit}}]
+  for(const site of data.others??[]){
+    const part=projectSite(site,data,fit)
+    if(part.issue)return {...fit,...part,warning}
+    result.parts.push({site,fit:{...part,...fit}})
+    result.distance=Math.min(result.distance,part.distance)
+  }
+  return {...result,warning,...fit}
+}
+
+function projectSite(data,{window:[x,y],eye},fit){
+  const base = data.grade - eye
   const footprint = data.outline.map(([a,b]) => [a-x,b-y])
   const level = h => footprint.map(p => project(fit.camera,[...p,base+h]))
   const low = level(0), high = level(data.height)
@@ -87,7 +101,7 @@ export function assess(data) {
     const t = Math.min(1,Math.max(0,-(a*dx+b*dy)/(dx*dx+dy*dy||1)))
     return Math.hypot(a+t*dx,b+t*dy)
   }))
-  return {low, high, distance, warning, ...fit}
+  return {low, high, distance}
 }
 
 export const gap = ([x,y],[u,v]) => Math.hypot(x-u,y-v)

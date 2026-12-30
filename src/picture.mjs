@@ -102,8 +102,15 @@ function shell(ctx,data,fit) {
     const contour=[top[i],top[j],bottom[j],bottom[i]]
     const side=Math.abs(top[j][1]-top[i][1])>Math.abs(top[j][0]-top[i][0])*.19
     const gradient=ctx.createLinearGradient(...top[i],...bottom[i])
-    gradient.addColorStop(0,side?'#d84f25':'#ff874a')
-    gradient.addColorStop(1,side?'#a7311b':'#f45121')
+    const faces={
+      brick: ['#bb6749','#86432f','#844531','#502922'],
+      plaster:['#fff7da','#cdbda7','#b4a99c','#877b75'],
+      glass:['#d3f5ff','#367392','#57849a','#203e59'],
+      model:['#ff874a','#f45121','#d84f25','#a7311b']
+    }
+    const colours=faces[data.finish||'model']
+    gradient.addColorStop(0,colours[side?2:0])
+    gradient.addColorStop(1,colours[side?3:1])
     path(ctx,contour,gradient,'#fff4df',fine*1.6)
     ctx.save()
     ctx.clip()
@@ -115,14 +122,42 @@ function shell(ctx,data,fit) {
     for(let k=1;k<bays;k++) {
       path(ctx,[horizontal(top[i],top[j],k/bays),horizontal(bottom[i],bottom[j],k/bays)],null,'#ffe8cd77',fine*.8,false)
     }
-    if(side) {
+    if(data.finish==='glass'){
+      for(let k=0;k<bays;k++){
+        const a=(k+.03)/bays,b=(k+.96)/bays
+        path(ctx,[horizontal(top[i],top[j],a),horizontal(top[i],top[j],b),
+          horizontal(bottom[i],bottom[j],b),horizontal(bottom[i],bottom[j],a)],
+          ['#1641562b','#d5faff20','#ffffff35'][k%3])
+      }
+    }else if(data.finish==='plaster'||data.finish==='brick'){
+      // Interpolate along the wall at each storey, keeping the perspective
+      // of the projected horizontal edges.
+      const p=(t,h)=>horizontal(at(i,h),at(j,h),t)
+      const baysShown=Math.max(1,bays)
+      const n=Math.max(1,floors)
+      for(let k=0;k<n;k++){
+        const z=h=>data.height*(k+h)/n
+        if(data.finish==='brick'){
+          for(let row=1;row<=10;row++){
+            const h=z(row/10)
+            path(ctx,[at(i,h),at(j,h)],null,'#e4b39473',fine*.65,false)
+          }
+        }
+        for(let l=0;l<baysShown;l++){
+          const a=(l+.23)/baysShown,b=(l+.77)/baysShown
+          const low=z(.22),high=z(.82)
+          path(ctx,[p(a,low),p(b,low),p(b,high),p(a,high)],side?'#202e37':'#425967','#f7f0df',fine*1.15)
+          path(ctx,[p((a+b)/2,low),p((a+b)/2,high)],null,'#fff9df',fine,false)
+        }
+      }
+    }else if(side) {
       for(let t=-ctx.canvas.height;t<width;t+=fine*7) {
         path(ctx,[[t,ctx.canvas.height],[t+ctx.canvas.height,0]],null,'#ffdeba4a',fine*.7,false)
       }
     }
     ctx.restore()
   }
-  if(data.grade + data.height < data.eye) path(ctx,top,'#ffab73','#fff4df',fine*2)
+  if(data.grade + data.height < data.eye) path(ctx,top,data.finish==='model'?'#ffab73':'#858780','#fff4df',fine*2)
   if(data.grade>data.eye) path(ctx,bottom,'#a7311b','#fff4df',fine*2)
 }
 
@@ -132,7 +167,8 @@ export function building(image,data,fit) {
   const layer=surface(image.width,image.height)
   if (!fit.low) return {layer}
   const ctx=layer.getContext('2d')
-  shell(ctx,data,fit)
+  for(const part of fit.parts.slice().sort((a,b)=>b.fit.distance-a.fit.distance))
+    shell(ctx,{...data,...part.site},part.fit)
   if (image.foreground) {
     ctx.globalCompositeOperation='destination-out'
     ctx.drawImage(image.foreground,0,0)
@@ -151,16 +187,22 @@ export function building(image,data,fit) {
   return {layer,percent:100*area/(pixels.length/4)}
 }
 
-export function download(image,layer) {
+export function estimate(image,layer) {
   const c=surface(image.width,image.height), g=c.getContext('2d')
   g.drawImage(image,0,0)
-  g.drawImage(layer,0,0)
+  if(layer)g.drawImage(layer,0,0)
   const size=Math.min(c.width/33,c.height/16)
+  g.font='bold '+size+'px sans-serif'
+  const w=g.measureText(words.estimate).width
   g.fillStyle='#19201ef0'
-  g.fillRect(size*.6,c.height-size*2.4,size*5.3,size*1.8)
+  g.fillRect(size*.6,c.height-size*2.4,Math.min(w+size*1.1,c.width-size*1.2),size*1.8)
   g.fillStyle='white'
   g.font='bold '+size+'px sans-serif'
-  g.fillText(words.estimate,size*1.13,c.height-size*1.14)
+  g.fillText(words.estimate,size*1.13,c.height-size*1.14,c.width-size*2.3)
+  return c
+}
+export function download(image,layer){
+  const c=estimate(image,layer)
   const a=document.createElement('a')
   a.href=c.toDataURL('image/png')
   a.download='viewafter-estimate.png'
