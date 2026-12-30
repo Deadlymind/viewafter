@@ -22,7 +22,7 @@ assert.equal(words.results(78,words.fraction(15)),'78.0 m away · 15.0% of view'
 assert.equal(words.matched(3),'3 of 4 matched')
 console.log(all.length,'English text entries. Static page, metadata, error page and formats match.')
 
-const shared=new Set('location saveName studyName name nominatim openFreeMap openMapTiles github loadout english north unit metres contributors'.split(' '))
+const shared=new Set('location saveName studyName name nominatim openFreeMap openMapTiles github loadout english north unit metres'.split(' '))
 const cognates={fr:['guide'],it:['privacy'],nl:['privacy']}
 function translated(id,source,result,path=''){
   if(typeof source==='string'){
@@ -32,7 +32,11 @@ function translated(id,source,result,path=''){
 for(const lang of languages){
   const pack=await loadPack(lang)
   const w=pack.words, t=textFor(w,lang,pack.forms)
-  if(lang!=='en')translated(lang,en,w)
+  assert(w.contributors.includes('OpenStreetMap'),lang+' missing map provider')
+  if(lang!=='en'){
+    translated(lang,en,w)
+    assert(!/\bcontributors\b/i.test(w.contributors),lang+' untranslated credit')
+  }
   for(const modern of [false,true]){
     const source=modern?'_new/':''
     const page=localPage(read(source+'index.html'),pack,modern)
@@ -44,6 +48,8 @@ for(const lang of languages){
     }
     assert(error.includes(escape(w.notFound)) && error.includes(escape(w.return)))
     assert(page.includes(pageMarkup(modern,t)))
+    const credit='<a href="https://www.openstreetmap.org/copyright">'+escape(w.contributors)+'</a>'
+    assert.equal(page.split(credit).length-1,3,lang+' search, map and guide credits')
     for(const text of [w.title,w.social,w.previewAlt,w.noScript])assert(page.includes(escape(text)))
     assert(page.includes('<link rel="canonical" href="'+escape(urlFor(lang,modern))+'">'))
     assert.equal(page.match(/hreflang=/g)?.length,21)

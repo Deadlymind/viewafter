@@ -1,5 +1,5 @@
 const prefix='viewafter-';
-const cacheName=prefix+'v7';
+const cacheName=prefix+'v8';
 const files=[
   "/language-start.js",
   "/locale.css",
