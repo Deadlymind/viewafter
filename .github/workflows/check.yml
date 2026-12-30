@@ -1,0 +1,44 @@
+name: Check next
+
+on:
+  push:
+    branches: [next]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-next
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26.15.1
+
+      - name: Check every script
+        run: |
+          find src test tools -name '*.mjs' | while read -r file; do
+            node --input-type=module --check < "$file" || exit 1
+          done
+          node --check sw.js
+
+      - name: Check 100 noisy camera fits
+        run: node test/proof.mjs
+
+      - name: Test the studio in Chromium, Firefox and WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1.66.1
+          npx playwright install --with-deps chromium firefox webkit
+          node tools/serve.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:4408/ >/dev/null
+          node test/browser.mjs
