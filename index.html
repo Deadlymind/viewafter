@@ -30,6 +30,12 @@
   <h1><img width="40" height="40" alt="" src="icon.svg">ViewAfter</h1>
   <button id="help">Guide</button>
   <button id="pick" class="dark"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H9L11 3H15L17 5H22V21H3ZM17 13A5 5 0 1 0 7 13A5 5 0 1 0 17 13"/></svg>Use a photo</button>
+  <a data-switch href="/?look=new-kept" aria-label="New design">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3H19V21H4ZM11.5 3V21M15 7H16M15 11H16M15 15H16"/></svg>
+    <span>New design</span>
+  </a>
+  <label class="language"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3Z"/></svg><select data-language aria-label="Language"></select></label>
+
   <input type="file" id="file" hidden accept="image/*">
 </header>
 <main id="tool">
@@ -41,7 +47,7 @@
   <div class="workspace">
     <section class="visual">
       <div class="frame">
-        <div class="art" id="art" style="--ratio:1.5;aspect-ratio:1.5"><img alt="" id="preview" src="./preview.webp" width="1080" height="720">
+        <div class="art" id="art" style="--ratio:1.5;aspect-ratio:1.5"><img alt="Estimate of a proposed building among rooftops." id="preview" src="./preview.webp" width="1080" height="720">
           <canvas id="photo" tabindex="0" aria-label="Window photo. Use arrow keys to compare. When editing, use arrows then Enter to mark."></canvas>
           <div id="divider" style="left:35%"><b><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7L4 12L9 17M15 7L20 12L15 17"/></svg></b></div>
           <div class="tag" id="estimate">Estimate</div>
@@ -100,7 +106,7 @@
       </section>
       <section id="buildings">
         <div class="choices">
-          <label id="chooseSite">Building<select id="site"></select></label>
+          <label hidden id="chooseSite">Building<select id="site"></select></label>
           <label>Finish<select id="finishType"><option value="model">Orange model</option><option value="brick">Brick</option><option value="glass">Glass</option><option value="plaster">Plaster</option></select></label>
         </div>
         <div class="row"><button id="addSite">Add building</button><button id="deleteSite" hidden>Remove building</button></div>
@@ -152,7 +158,7 @@
   <p>Aim with arrow keys. Hold Shift for larger steps. Enter marks or paints. Use + and − to zoom while marking. Drag to pan. North is up.</p>
   <p>Maps can be incomplete, terrain uneven and lenses distorted. The orange grid suggests scale.</p>
   <h3 id="privateNote" tabindex="-1">Privacy</h3>
-  <p>Photos, edits and maps stay in your browser. Searches send names to Nominatim. Loading a place requests area tiles from OpenFreeMap. Both services see your IP address. No analytics. Reset clears saved work and searches. Undo keeps the study in memory until you leave or reload.</p>
+  <p>Photos, edits and maps stay in your browser. Searches send names to Nominatim. Loading a place requests area tiles from OpenFreeMap. Both services see your IP address. No analytics. Reset clears saved work and searches. Undo keeps the study in memory until you leave or reload.</p><p>If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.</p>
   <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim usage policy</a></p>
 </dialog>
 <noscript>Turn on JavaScript to try your own photo.</noscript>

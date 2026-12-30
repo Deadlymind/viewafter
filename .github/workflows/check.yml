@@ -46,3 +46,18 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --silent --fail http://127.0.0.1:4408/ >/dev/null
           node test/browser.mjs
+      - name: Prepare static files for both designs
+        run: |
+          mkdir site
+          cp -r index.html 404.html style.css new.css icon.svg search.json src sw.js app.webmanifest icon-*.png share.png preview.webp new-preview.webp _new fonts site/
+      - name: Exercise both designs with Caddy
+        run: |
+          echo "127.0.0.1 viewafter.deadlymind.com another-app.deadlymind.com" | sudo tee -a /etc/hosts
+          docker run -d --name web -p 127.0.0.1:443:8443 -e HOST=viewafter.deadlymind.com -e OTHER=another-app.deadlymind.com \
+            -v "$PWD/site:/srv/sites/app/current:ro" -v "$PWD/test/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine
+          for attempt in {1..30}; do
+            if curl --noproxy '*' -ksf --max-time 3 https://viewafter.deadlymind.com/ >/dev/null; then break; fi
+            if [ "$attempt" -eq 30 ]; then docker logs web; exit 1; fi
+            sleep 1
+          done
+          node test/design.mjs

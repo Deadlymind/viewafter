@@ -7,7 +7,10 @@ import {places,neighbourhood} from './map.mjs'
 import {archive,unpack,activate,proposals} from './projects.mjs'
 import {year} from './sun.mjs'
 import {validate} from './validate.mjs'
-import {example} from './example.mjs'
+import {modern,mountFrame} from './frame.mjs'
+import {example as classicExample} from './example.mjs'
+import {harbour} from './harbour.mjs'
+const example=modern?harbour:classicExample
 
 const el=id=>document.getElementById(id)
 const show=(id,visible)=>el(id).hidden=!visible
@@ -22,7 +25,7 @@ const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
 const corner=()=>data.corners[data.index]
 const complete=c=>c.tap && c.place && (!c.roof || c.height)
-let pendingPhoto, photoRecord=null, lookup, fileNumber=0
+let pendingPhoto, photoRecord=null, lookup, fileNumber=0, writing=0
 const undo=[]
 function remember(){
   undo.push({data:structuredClone(data),record:photoRecord})
@@ -51,6 +54,7 @@ async function persist() {
   // Keep the bytes for a retry if saving the new photo failed. Never save
   // its edits alongside a previous study's image.
   const record=pendingPhoto
+  writing++
   try {
     await save(data,record)
     if(pendingPhoto===record)pendingPhoto=undefined
@@ -58,7 +62,7 @@ async function persist() {
   } catch(error) {
     console.warn('IndexedDB',error?.name)
     text('draftWarning',t.issue.saved)
-  }
+  }finally{writing--}
 }
 function draw() {
   if(!image || !fit || !el('photo').clientWidth) return
@@ -95,12 +99,17 @@ function recompute() {
     text('heightLabel',t.metres(data.height))
   }
   show('heightLabel',label)
+  if(label){
+    const tag=el('heightLabel').getBoundingClientRect()
+    const bounds=el('art').getBoundingClientRect()
+    if(tag.top<bounds.top+3 || tag.left<bounds.left+3 || tag.right>bounds.right-3)show('heightLabel',false)
+  }
   draw()
 }
 function sync() {
   const i=data.step,c=corner()
   document.body.dataset.step=i
-  for(const button of document.querySelectorAll('[data-step]')) pressed(button,Number(button.dataset.step)===i)
+  for(const button of document.querySelectorAll('button[data-step]')) pressed(button,Number(button.dataset.step)===i)
   for(const panel of document.querySelectorAll('[data-panel]')) panel.hidden=Number(panel.dataset.panel)!==i
   for(const b of document.querySelectorAll('[data-index]')) {
     const j=Number(b.dataset.index)
@@ -200,7 +209,7 @@ el('compare').oninput=e=>{data.split=Number(e.target.value);recompute()}
 el('compare').onchange=()=>persist()
 on('before',()=>{data.split=100;change()})
 on('after',()=>{data.split=0;change()})
-for(const b of document.querySelectorAll('[data-step]')) b.onclick=()=>go(Number(b.dataset.step))
+for(const b of document.querySelectorAll('button[data-step]')) b.onclick=()=>go(Number(b.dataset.step))
 for(const b of document.querySelectorAll('[data-index]')) b.onclick=()=>{data.index=Number(b.dataset.index);status();change()}
 on('help',()=>el('guide').showModal())
 on('privacy',()=>{
@@ -240,6 +249,7 @@ el('project').onchange=async e=>{
   cancel()
   const id=fileNumber
   status('loading')
+  el('project').disabled=true
   try{
     const {data:next,blob}=await unpack(file)
     const img=blob?await photo(blob):example()
@@ -250,6 +260,7 @@ el('project').onchange=async e=>{
     start(next,img,record)
     status('opened')
   }catch{if(id===fileNumber)status('badStudy')}
+  finally{el('project').disabled=false}
 }
 on('export',()=>{
   try{
@@ -312,6 +323,7 @@ el('file').onchange=async event=>{
   const id=fileNumber
   status('loading')
   try {
+    el('file').disabled=true
     const img=await photo(file)
     if(fileNumber!==id)return
     if(!data.demo && !confirm(t.replace)){status();return}
@@ -323,6 +335,7 @@ el('file').onchange=async event=>{
     start(study(false),img,record)
     status()
   } catch(error) {if(fileNumber===id)status(error.message==='size'?'size':'invalid')}
+  finally{el('file').disabled=false}
 }
 
 function setMap(map) {
@@ -536,6 +549,11 @@ if(saved && !saved.demo) {
   try { const blob=await readPhoto();lastImage=await photo(blob);photoRecord=await encodePhoto(blob) } catch {status('restore')}
 }
 start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
-new ResizeObserver(draw).observe(document.querySelector('.workspace'))
+const monitor=new ResizeObserver(draw)
+monitor.observe(el('art'))
+monitor.observe(el('map'))
 window.addEventListener('resize',draw)
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>status('offline'))
+mountFrame(t,{
+  languages:{en:t.english},
+  pending:()=>Boolean(writing || pendingPhoto || el('draftWarning').textContent || activeStroke || el('find').disabled || el('file').disabled || el('project').disabled)
+})

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {words,markup} from '../src/words.mjs'
+import {words,markup,pageMarkup} from '../src/words.mjs'
 import en from '../src/en.mjs'
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8').replaceAll('\r','')
@@ -9,6 +9,8 @@ assert.ok(html.includes('<body>'+markup+'\n<noscript>'+words.noScript+'</noscrip
 for(const s of [words.title,words.social,words.previewAlt])assert.ok(html.includes(s),s)
 for(const s of [words.name,words.notFound,words.return])assert.ok(missing.includes(s),s)
 assert.ok(!markup.includes('undefined'))
+assert.ok(read('_new/index.html').includes(pageMarkup(true)))
+assert.ok(read('_new/404.html').includes(words.notFound))
 const walk=tree=>typeof tree==='string'?[tree]:Object.values(tree).flatMap(walk)
 const all=walk(en)
 assert.ok(all.every(t=>t.trim().length>0))

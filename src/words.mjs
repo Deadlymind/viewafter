@@ -45,4 +45,5 @@ export function textFor(table,language){
   }
 }
 export const words=textFor(visit(english,wrap),locale)
-export const markup=render(visit(words,escape))
+export const pageMarkup=modern=>render(visit(words,escape),modern)
+export const markup=pageMarkup(typeof document!=='undefined'&&document.documentElement.dataset.look==='new')

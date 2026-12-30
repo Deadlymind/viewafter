@@ -58,7 +58,6 @@ export default {
     "recovered": "The saved study was incomplete. Review the remaining marks and add any missing corners.",
     "restore": "The saved photo could not be opened. Showing the example instead.",
     "clearFailed": "This browser could not clear all saved data.",
-    "offline": "This browser could not prepare the app for offline use.",
     "complete": "Plan loaded. Tap the precise location of your window.",
     "drawing": "This outline is finished. Undo a point or clear it to draw a new one.",
     "full": "You have 100 points. Finish the outline or undo a point.",
@@ -183,5 +182,14 @@ export default {
   "eyeLabel": "Eye height (m)",
   "knownLabel": "Roof height (m)",
   "offsetLabel": "Ground ± m",
-  "tallLabel": "Height (m)"
+  "tallLabel": "Height (m)",
+  "newDesign": "New design",
+  "classicDesign": "Classic design",
+  "language": "Language",
+  "english": "English",
+  "dayMode": "Light mode",
+  "nightMode": "Dark mode",
+  "cookie": "If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.",
+  "headline": "What will I see?",
+  "intro": "Preview a new building from your window."
 }

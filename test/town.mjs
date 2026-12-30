@@ -24,9 +24,12 @@ for(let i=0;i<30;i++){
  const result=assess(data),error=compare(result)
  const moved=structuredClone(data);moved.corners[i%4].tap[0]+=.06
  const slip=assess(moved)
- out.push({i,data,truth,error,warning:result.warning,rms:result.rms,distanceDelta:result.distance-Math.hypot(Math.max(0,-7-wx,wx-11),83-wy),slip:compare(slip),issue:slip.issue||slip.warning||null})
+ out.push({i,data,truth,error,warning:result.warning,rms:result.rms,distanceDelta:result.distance-Math.hypot(Math.max(0,-7-wx,wx-11),83-wy),suspect:slip.suspect,slip:compare(slip),issue:slip.issue||slip.warning||null})
 }
 const misses=out.filter(item=>!item.issue).map(item=>item.i)
 console.log('Bad taps missed',misses,'False warnings',out.filter(item=>item.warning).length)
 assert.ok(out.every(item=>item.error!==null && item.error<32 && !item.warning && item.distanceDelta===0))
 assert.deepEqual(misses,[])
+const ranked=out.filter(item=>item.suspect===item.i%4).length
+console.log('Deliberate slips ranked first',ranked,'of',out.length)
+assert.ok(ranked>=29)

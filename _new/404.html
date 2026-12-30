@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-look="new">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ViewAfter</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/new.css">
+  <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+</head>
+<body>
+  <main><h1>ViewAfter</h1><h2>This page is missing.</h2><a href="/?look=new">Open ViewAfter</a></main>
+  <script type="module">
+    import {words} from '/src/words.mjs'
+    document.title=words.notFound
+    document.querySelector('h1').textContent=words.name
+    document.querySelector('h2').textContent=words.notFound
+    document.querySelector('a').textContent=words.return
+  </script>
+</body>
+</html>

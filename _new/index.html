@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-look="new">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>ViewAfter · See a proposed building</title>
+  <meta name="description" content="See a new building from your window before it goes up.">
+  <link rel="canonical" href="https://viewafter.deadlymind.com/">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ViewAfter">
+  <meta property="og:description" content="See a new building from your window before it goes up.">
+  <meta property="og:url" content="https://viewafter.deadlymind.com/?look=new">
+  <meta property="og:image" content="https://viewafter.deadlymind.com/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Estimate of a proposed building among rooftops.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ViewAfter">
+  <meta name="twitter:description" content="See a new building from your window before it goes up.">
+  <meta name="twitter:image" content="https://viewafter.deadlymind.com/share.png">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="/new.css">
+  <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("loadout.theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the view</a>
+<header>
+  <h1><img width="40" height="40" alt="" src="icon.svg">ViewAfter</h1>
+
+  <a data-switch href="/?look=classic" aria-label="Classic design">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3H19V21H4ZM11.5 3V21M15 7H16M15 11H16M15 15H16"/></svg>
+    <span>Classic design</span>
+  </a>
+  <label class="language"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12H21M12 3C6 8 6 16 12 21C18 16 18 8 12 3Z"/></svg><select data-language aria-label="Language"></select></label>
+<button data-theme-toggle aria-label="Dark mode"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M20 13A8 8 0 0 1 10 4a8.5 8.5 0 1 0 10 9Z"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5"/></svg></button>
+  <input type="file" id="file" hidden accept="image/*">
+</header>
+<main id="tool">
+  <div class="title"><h2>What will I see?</h2><p>Preview a new building from your window.</p><div class="actions">  <button id="help">Guide</button>
+  <button id="pick" class="dark"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5H9L11 3H15L17 5H22V21H3ZM17 13A5 5 0 1 0 7 13A5 5 0 1 0 17 13"/></svg>Use a photo</button></div><span id="sample">Generated example</span></div>
+  <nav aria-label="Edit study"><button data-step="0"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12"/></svg>View</button><button data-step="1"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3H21V21H3ZM12 3V21M3 12H21"/></svg>Window</button><button data-step="2"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M9 12H15M12 9V15"/></svg>Corners</button><button data-step="3"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21V8L14 3L21 7V21ZM14 3V21M7 10V12M7 15V17M10 9V11M10 14V16"/></svg>Building</button><button data-step="4"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 19H2L6 13H4L10 3L16 13H14L18 19H7ZM10 19V22M18 9L22 15H20L23 19H21"/></svg>Trees</button></nav>
+  <button id="recover" hidden>Undo last change</button>
+  <p role="status" id="status"></p>
+  <p role="alert" id="draftWarning"></p>
+  <div class="workspace">
+    <section class="visual">
+      <div class="frame">
+        <div class="art" id="art" style="--ratio:1.5;aspect-ratio:1.5"><img alt="Estimate of a proposed building among rooftops." id="preview" src="./new-preview.webp" width="1080" height="720">
+          <canvas id="photo" tabindex="0" aria-label="Window photo. Use arrow keys to compare. When editing, use arrows then Enter to mark."></canvas>
+          <div id="divider" style="left:35%"><b><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 7L4 12L9 17M15 7L20 12L15 17"/></svg></b></div>
+          <div class="tag" id="estimate">Estimate</div>
+          <div class="tag" id="heightLabel"></div>
+          <div id="photoZoom" hidden><div class="zoom"><button aria-label="Zoom in" id="photoIn">+</button><button aria-label="Zoom out" id="photoOut">−</button><button aria-label="Fit to frame" id="photoFit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M9 12H15M12 9V15"/></svg></button></div></div>
+        </div>
+      </div>
+      <div id="wipe"><button id="after">After</button><input type="range" value="35" id="compare" aria-label="Compare after and before" min="0" max="100"><button id="before">Before</button></div>
+      <div id="reading" aria-live="polite"><strong id="metrics"></strong><button id="save"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2V16M6 10L12 16L18 10M3 16V21H21V16"/></svg>Save image</button></div>
+      <p role="alert" id="warning"></p>
+      <div class="actions"><button id="sun">Sunlight</button><button id="print">Print comparison</button></div>
+    </section>
+    <aside>
+      <section id="panel">
+        <div data-panel="0">
+          <h3>Building height</h3>
+          <div class="height"><input type="range" value="34" id="rise" min="1" max="100" step="0.5" aria-label="Height in metres"><label><input type="number" value="34" id="height" aria-label="Building height in metres" min="0.1" max="1000" step="any" required inputmode="decimal"> m</label></div>
+          <button hidden id="complete" class="dark"></button>
+        </div>
+        <div hidden data-panel="1">
+          <h3>Find your window</h3>
+          <form id="search">
+            <label for="query">Nearby landmark or coordinates</label>
+            <div class="row"><input id="query" placeholder="Town hall, city" maxlength="160" autocomplete="off"><button class="dark" id="find">Find</button></div>
+          </form>
+          <div id="places"></div>
+          <p>Find sends names to Nominatim and requests area tiles from OpenFreeMap. Avoid personal details. Coordinates skip name search.</p><p><a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a> (© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>)</p>
+          <button id="grid">Use a blank metre grid</button>
+          <div class="fields"><label>Floor<input id="floor" type="number" min="0" max="200" step="1" required inputmode="decimal"></label><label>Eye height (m)<input id="eye" type="number" min="0.1" max="1000" step="any" required inputmode="decimal"></label></div>
+          <p>Ground is 0. Allow 3 m per floor plus 1.5 m for the camera. Adjust the total above ground.</p>
+        </div>
+        <div hidden data-panel="2">
+          <h3>Match four corners</h3>
+          <div class="row" id="numbers"><button data-index="0">1</button><button data-index="1">2</button><button data-index="2">3</button><button data-index="3">4</button></div>
+          <p id="progress"></p>
+          <p>Tap one corner in the photo and on the plan. Pick roofs or feet of buildings spread across the picture.</p>
+          <div class="row"><button id="roof">Roof</button><button id="ground">Ground</button></div>
+          <div class="fields"><label>Roof height (m)<input id="known" type="number" min="0.1" max="1000" step="any" required inputmode="decimal"></label><label>Ground ± m<input id="offset" type="number" min="-500" max="500" step="any" required inputmode="decimal"></label></div>
+          <p id="source"></p>
+          <button id="remove">Clear this pair</button>
+        </div>
+        <div hidden data-panel="3">
+          <h3>New building</h3>
+          <p>Tap around the planned footprint in order. Finish with at least three corners.</p>
+          <div class="fields"><label>Height (m)<input id="tall" type="number" min="0.1" max="1000" step="any" required inputmode="decimal"></label><label>Ground ± m<input id="grade" type="number" min="-500" max="500" step="any" required inputmode="decimal"></label></div>
+          <p>Use + for higher ground than under your window, − for lower.</p>
+          <div class="row"><button id="undo">Undo point</button><button id="clear">Clear outline</button></div>
+          <button id="finish">Finish outline</button>
+        </div>
+        <div hidden data-panel="4">
+          <h3>Bring trees back</h3>
+          <p>Brush over the building where a tree or another object stands closer. The original photo shows through.</p>
+          <label>Brush width<input type="range" id="brush" min="0.4" max="14" step=".2"></label>
+          <div class="row"><button id="undoBrush">Undo stroke</button><button id="clearBrush">Clear strokes</button></div>
+        </div>
+      </section>
+      <section id="buildings">
+        <div class="choices">
+          <label hidden id="chooseSite">Building<select id="site"></select></label>
+          <label>Finish<select id="finishType"><option value="model">Orange model</option><option value="brick">Brick</option><option value="glass">Glass</option><option value="plaster">Plaster</option></select></label>
+        </div>
+        <div class="row"><button id="addSite">Add building</button><button id="deleteSite" hidden>Remove building</button></div>
+      </section>
+      <section class="plan">
+        <div class="row"><h3 id="planLabel"></h3><button id="editPlan">Edit outline <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12H20M14 6L20 12L14 18"/></svg></button></div>
+        <p id="instruction"></p>
+        <div class="mapbox">
+          <canvas id="map" tabindex="0" aria-label="North-up plan in metres. Drag to pan. Arrow keys to aim, Shift for larger steps and Enter to place."></canvas>
+          <div class="zoom"><button aria-label="Zoom in" id="mapIn">+</button><button aria-label="Zoom out" id="mapOut">−</button><button aria-label="Fit to frame" id="mapFit"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M8 21H3V16M9 12H15M12 9V15"/></svg></button></div>
+        </div>
+        <div class="caption"><span id="coords"></span><span hidden id="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></div>
+      </section>
+      <button hidden id="next" class="dark"></button>
+    </aside>
+  </div>
+  <div class="portable">
+    <div class="actions"><button id="export">Save study</button><button id="open">Open study</button><input hidden id="project" type="file" accept=".viewafter"></div>
+    <p>The file includes your photo, place and edits. Share it with care.</p>
+  </div>
+</main>
+<dialog id="sunlight">
+  <form method="dialog"><button>Close</button></form>
+  <h2>Sunlight at the window</h2>
+  <p>Each dot samples one hour on the 15th of the month. Solar noon is 12, which can differ from clock time. Only the proposed buildings count. Trees, current buildings and clouds may already block the sun.</p>
+  <label>Latitude in degrees, south negative<input type="number" step="any" min="-90" max="90" inputmode="decimal" id="latitude"></label>
+  <p id="demoLatitude">The generated example uses a fictional site at 60° south.</p>
+  <p id="missingLatitude">Enter a latitude between −90 and 90 to see the estimate.</p>
+  <div id="chart">
+    <p class="legend"><span class="blocked">Blocked</span><span class="clear">Unblocked</span><span class="night">Night</span></p>
+    <div id="hours" aria-hidden="true" dir="ltr"></div>
+    <h3>Blocked hours in solar time</h3>
+    <p id="shadeTimes" aria-live="polite"></p>
+  </div>
+</dialog>
+<section id="sheet"></section>
+<footer><span>Photos stay on this device.</span><button id="privacy">Privacy</button><button id="erase">Clear data &amp; reset</button><a href="https://github.com/Deadlymind/viewafter">GitHub</a><a href="https://deadlymind.com/en/loadout">Loadout ↗</a></footer>
+<dialog id="guide">
+  <form method="dialog"><button>Close</button></form>
+  <h2>How it works</h2>
+  <ol>
+    <li>Choose an uncropped photo taken with a regular lens. The example is a computer drawing.</li>
+    <li>Find a landmark, enter coordinates or use the metre grid. Zoom in and mark your window. A metre can shift the estimate.</li>
+    <li>Match four corners across the view. Marks snap to nearby mapped corners. Check heights and ground offsets.</li>
+    <li>Trace the building. Distance is to the nearest edge. Coverage measures the visible share of the full photo after masking.</li>
+    <li>Choose a finish or add up to six buildings. Use Sunlight to see which hours they could shade.</li>
+    <li>Paint back trees. Drag right for before, left for after. Save image keeps the full after view.</li>
+  </ol>
+  <p>Aim with arrow keys. Hold Shift for larger steps. Enter marks or paints. Use + and − to zoom while marking. Drag to pan. North is up.</p>
+  <p>Maps can be incomplete, terrain uneven and lenses distorted. The orange grid suggests scale.</p>
+  <h3 id="privateNote" tabindex="-1">Privacy</h3>
+  <p>Photos, edits and maps stay in your browser. Searches send names to Nominatim. Loading a place requests area tiles from OpenFreeMap. Both services see your IP address. No analytics. Reset clears saved work and searches. Undo keeps the study in memory until you leave or reload.</p><p>If you change the design with the button at the top, a cookie remembers your choice for a year, in all Loadout apps. It holds nothing else, and changing back deletes it.</p>
+  <p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim usage policy</a></p>
+</dialog>
+<noscript>Turn on JavaScript to try your own photo.</noscript>
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>
