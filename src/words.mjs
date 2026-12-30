@@ -2,6 +2,7 @@ const steps=['View','Window','Corners','Building','Trees']
 export const words={
   steps,title:'ViewAfter · See a proposed building',estimate:'Estimate',north:'N',eyeMark:'W',
   metres:n=>n+' m', sample:'Generated example', yours:'Your photo',
+  mismatch:i=>'Low confidence. Check corner '+(i+1)+' first, then the other pairs and heights.',
   clear:'Clear this study and all saved photos, maps and searches from this browser? The generated example will return.',
   replace:'Start a new study with this photo? This replaces your current draft.',
   replaceMap:'Replace the current plan? Your window, corner matches and outline will be cleared.',
@@ -26,6 +27,7 @@ export const words={
     rough:'Zoom in and tap your exact window. Even a metre matters.',
     shape:'Draw at least three different corners around the edge, without crossing sides.',
     saved:'This browser could not keep your changes. Save the image before closing.',
+    recovered:'The saved study was incomplete. Review the remaining marks and add any missing corners.',
     restore:'The saved photo could not be opened. Showing the example instead.',
     clearFailed:'This browser could not clear all saved data.',
     offline:'This browser could not prepare the app for offline use.',
@@ -61,33 +63,34 @@ export const markup=`
   <input type="file" id="file" hidden accept="image/*">
 </header>
 <main>
-  <div class="title"><h2>See the building from your window</h2><span id="sample"></span></div>
+  <div class="title"><h2>See the building from your window</h2><span id="sample">Generated example</span></div>
   <nav aria-label="Edit study">${steps.map((s,i)=>'<button data-step="'+i+'">'+icon(stepIcons[i])+s+'</button>').join('')}</nav>
+  <button id="recover" hidden>Undo last removal</button>
   <p role="status" id="status"></p>
   <p role="alert" id="draftWarning"></p>
   <div class="workspace">
     <section class="visual">
       <div class="frame">
-        <div class="art" id="art">
+        <div class="art" id="art" style="--ratio:1.5;aspect-ratio:1.5"><img alt="" id="preview" src="./preview.webp" width="1080" height="720">
           <canvas id="photo" tabindex="0" aria-label="Window photo. Use arrow keys to compare. When editing, use arrows then Enter to mark."></canvas>
-          <div id="divider"><b>${icon('M9 7L4 12L9 17M15 7L20 12L15 17')}</b></div>
+          <div id="divider" style="left:35%"><b>${icon('M9 7L4 12L9 17M15 7L20 12L15 17')}</b></div>
           <div class="tag" id="estimate">Estimate</div>
           <div class="tag" id="heightLabel"></div>
-          <div id="photoZoom">${zoom('photo')}</div>
+          <div id="photoZoom" hidden>${zoom('photo')}</div>
         </div>
       </div>
-      <div id="wipe"><button id="after">After</button><input type="range" id="compare" aria-label="Compare after and before" min="0" max="100"><button id="before">Before</button></div>
+      <div id="wipe"><button id="after">After</button><input type="range" value="35" id="compare" aria-label="Compare after and before" min="0" max="100"><button id="before">Before</button></div>
       <div id="reading" aria-live="polite"><strong id="metrics"></strong><button id="save">${icon('M12 2V16M6 10L12 16L18 10M3 16V21H21V16')}Save image</button></div>
-      <p id="warning"></p>
+      <p role="alert" id="warning"></p>
     </section>
     <aside>
       <section id="panel">
         <div data-panel="0">
           <h3>Building height</h3>
-          <div class="height"><input type="range" id="rise" min="1" max="100" step="0.5" aria-label="Height in metres"><label><input type="number" id="height" aria-label="Building height in metres" min="0.1" max="1000" step="any" required inputmode="decimal"> m</label></div>
-          <button id="complete" class="dark"></button>
+          <div class="height"><input type="range" value="34" id="rise" min="1" max="100" step="0.5" aria-label="Height in metres"><label><input type="number" value="34" id="height" aria-label="Building height in metres" min="0.1" max="1000" step="any" required inputmode="decimal"> m</label></div>
+          <button hidden id="complete" class="dark"></button>
         </div>
-        <div data-panel="1">
+        <div hidden data-panel="1">
           <h3>Find your window</h3>
           <form id="search">
             <label for="query">Nearby landmark or coordinates</label>
@@ -99,7 +102,7 @@ export const markup=`
           <div class="fields">${number('floor','Floor',0,200,1)}${number('eye','Eye height (m)',.1,1000)}</div>
           <p>Ground is 0. Allow 3 m per floor plus 1.5 m for the camera. Adjust the total above ground.</p>
         </div>
-        <div data-panel="2">
+        <div hidden data-panel="2">
           <h3>Match four corners</h3>
           <div class="row" id="numbers">${[1,2,3,4].map((n,i)=>'<button data-index="'+i+'">'+n+'</button>').join('')}</div>
           <p id="progress"></p>
@@ -109,7 +112,7 @@ export const markup=`
           <p id="source"></p>
           <button id="remove">Clear this pair</button>
         </div>
-        <div data-panel="3">
+        <div hidden data-panel="3">
           <h3>New building</h3>
           <p>Tap around the planned footprint in order. Finish with at least three corners.</p>
           <div class="fields">${number('tall','Height (m)',.1,1000)}${number('grade','Ground ± m',-500,500)}</div>
@@ -117,7 +120,7 @@ export const markup=`
           <div class="row"><button id="undo">Undo point</button><button id="clear">Clear outline</button></div>
           <button id="finish">Finish outline</button>
         </div>
-        <div data-panel="4">
+        <div hidden data-panel="4">
           <h3>Bring trees back</h3>
           <p>Brush over the building where a tree or another object stands closer. The original photo shows through.</p>
           <label>Brush width<input type="range" id="brush" min="0.4" max="14" step=".2"></label>
@@ -131,9 +134,9 @@ export const markup=`
           <canvas id="map" tabindex="0" aria-label="North-up plan in metres. Drag to pan. Arrow keys to aim, Shift for larger steps and Enter to place."></canvas>
           ${zoom('map')}
         </div>
-        <div class="caption"><span id="coords"></span><span id="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></div>
+        <div class="caption"><span id="coords"></span><span hidden id="credit"><a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></div>
       </section>
-      <button id="next" class="dark"></button>
+      <button hidden id="next" class="dark"></button>
     </aside>
   </div>
 </main>

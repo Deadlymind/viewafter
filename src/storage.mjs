@@ -33,16 +33,29 @@ export const save = (data, photo) => transaction(store => {
   if (photo !== undefined) store.put(photo, 'photo')
   store.put(data, 'study')
 }, true)
-export const forget = () => transaction(store => store.clear(), true)
+export const forget = () => transaction(store => {
+  store.clear()
+  // A read/write transaction checks this marker even in another tab.
+  store.put(crypto.randomUUID(),'cleared')
+}, true)
 
-export async function cached(key, load, age) {
+export async function cached(key, load, age, signal) {
+  const epoch=await read('cleared')
+  signal?.throwIfAborted()
   const entry = await read(key)
   if (entry && Date.now()-entry.time < age) return entry.result
   try {
     const result = await load()
-    await transaction(store => store.put({result, time:Date.now()},key),true).catch(()=>{})
+    signal?.throwIfAborted()
+    await transaction(store=>{
+      const check=store.get('cleared')
+      check.onsuccess=()=>{
+        if(!signal?.aborted && check.result===epoch) store.put({result,time:Date.now()},key)
+      }
+    },true).catch(()=>{})
     return result
   } catch (error) {
+    signal?.throwIfAborted()
     if (entry) return entry.result
     throw error
   }

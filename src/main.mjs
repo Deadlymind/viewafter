@@ -4,6 +4,7 @@ import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
 import {photo,download,building,applyBrush} from './picture.mjs'
 import {read,save,forget,encodePhoto,readPhoto} from './storage.mjs'
 import {places,neighbourhood} from './map.mjs'
+import {validate} from './validate.mjs'
 import {example} from './example.mjs'
 
 const el=id=>document.getElementById(id)
@@ -13,13 +14,37 @@ const on=(id,fn)=>el(id).onclick=fn
 const pressed=(btn,value)=>btn.setAttribute('aria-pressed',String(value))
 const status=code=>text('status',t.issue[code]||'')
 document.title=t.title
-document.body.innerHTML=markup
+if(!document.getElementById('photo'))document.body.innerHTML=markup
 const plan=new Viewport(el('map'),false)
 const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
 const corner=()=>data.corners[data.index]
 const complete=c=>c.tap && c.place && (!c.roof || c.height)
-let pendingPhoto
+let pendingPhoto, photoRecord, lookup, fileNumber=0
+const undo=[]
+function remember(){
+  undo.push({data:structuredClone(data),record:photoRecord})
+  if(undo.length>10)undo.shift()
+  show('recover',true)
+}
+function cancel(){
+  lookup?.abort()
+  requestId++
+  fileNumber++
+  el('find').disabled=false
+}
+on('recover',async ()=>{
+  const previous=undo.pop()
+  if(!previous)return
+  cancel()
+  status()
+  try{
+    const record=previous.record
+    const restored=previous.data.demo?example():await photo(new Blob([record.bytes],{type:record.type}))
+    start(previous.data,restored,record)
+    show('recover',!!undo.length)
+  }catch{status('restore')}
+})
 async function persist() {
   // Keep the bytes for a retry if saving the new photo failed. Never save
   // its edits alongside a previous study's image.
@@ -46,7 +71,7 @@ function recompute() {
   fit=assess(data)
   ;({layer,percent}=building(image,data,fit))
   const problem=fit.issue || (percent===0?'outside':fit.warning)
-  text('warning',t.issue[problem]||'')
+  text('warning',fit.suspect!=null?t.mismatch(fit.suspect):t.issue[problem]||'')
   show('wipe',!data.step && !!fit.low)
   show('divider',!data.step && !!fit.low && data.split>0 && data.split<100)
   show('save',!!fit.low && data.step!==2 && percent>0)
@@ -114,7 +139,7 @@ function go(i) {
   if(innerWidth<900) document.querySelector('nav').scrollIntoView({block:'start'})
 }
 function start(next,img,record) {
-  requestId++
+  cancel()
   el('places').replaceChildren()
   el('query').value=''
   el('find').disabled=false
@@ -124,8 +149,10 @@ function start(next,img,record) {
   el('art').style.setProperty('--ratio',image.width/image.height)
   plan.reset()
   frame.reset()
+  if(record!==undefined)photoRecord=record
   pendingPhoto=record
   sync()
+  show('preview',false)
   if(record!==undefined)persist()
 }
 function bind(id,fn) {
@@ -157,20 +184,23 @@ on('help',()=>el('guide').showModal())
 on('pick',()=>el('file').click())
 on('erase',async ()=>{
   if(!confirm(t.clear))return
-  requestId++
+  cancel()
+  undo.length=0
+  remember()
   status()
-  await forget().catch(()=>status('clearFailed'))
-  start(study(true),example(),null)
+  start(study(true),example())
+  photoRecord=null
+  try{await forget()}catch{status('clearFailed')}
 })
 on('save',()=>download(image,layer))
 on('roof',()=>{corner().roof=true;change()})
 on('ground',()=>{corner().roof=false;change()})
-on('remove',()=>{data.corners[data.index]=emptyCorner();change()})
+on('remove',()=>{remember();data.corners[data.index]=emptyCorner();change()})
 on('editPlan',()=>go(3))
-on('undo',()=>{data.outline.pop();data.done=false;change()})
-on('clear',()=>{if(confirm(t.areYouSure)){data.outline=[];data.done=false;change()}})
-on('undoBrush',()=>{data.strokes.pop();change()})
-on('clearBrush',()=>{data.strokes=[];change()})
+on('undo',()=>{remember();data.outline.pop();data.done=false;change()})
+on('clear',()=>{if(confirm(t.areYouSure)){remember();data.outline=[];data.done=false;change()}})
+on('undoBrush',()=>{remember();data.strokes.pop();change()})
+on('clearBrush',()=>{remember();data.strokes=[];change()})
 function finishOutline() {
   if(!simple(data.outline)) {status('shape');return false}
   data.done=true
@@ -199,19 +229,27 @@ el('file').onchange=async event=>{
   const [file]=event.target.files
   event.target.value=''
   if(!file)return
+  cancel()
+  const id=fileNumber
   status('loading')
   try {
     const img=await photo(file)
+    if(fileNumber!==id)return
     if(!data.demo && !confirm(t.replace)){status();return}
     const blob=await new Promise(resolve=>img.toBlob(resolve,'image/jpeg',.95))
     if(!blob) throw new Error('invalid')
-    start(study(false),img,await encodePhoto(blob))
+    const record=await encodePhoto(blob)
+    if(fileNumber!==id)return
+    remember()
+    start(study(false),img,record)
     status()
-  } catch(error) {status(error.message==='size'?'size':'invalid')}
+  } catch(error) {if(fileNumber===id)status(error.message==='size'?'size':'invalid')}
 }
 
 function setMap(map) {
   if((data.window||data.corners.some(c=>c.place)||data.outline.length) && !confirm(t.replaceMap)){status();return}
+  cancel()
+  remember()
   data.map=map
   data.window=null
   data.outline=[]
@@ -226,11 +264,13 @@ function setMap(map) {
 on('grid',()=>setMap(null))
 async function load(place,id) {
   status('wait')
-  const result=await neighbourhood(place)
+  const result=await neighbourhood(place,lookup.signal)
   if(id===requestId) setMap(result)
 }
 async function search(action) {
-  const id=++requestId
+  cancel()
+  lookup=new AbortController()
+  const id=requestId
   el('find').disabled=true
   el('places').replaceChildren()
   try {
@@ -246,7 +286,7 @@ el('search').onsubmit=e=>{
   if(el('find').disabled)return
   search(async id=>{
     status('search')
-    const list=await places(el('query').value)
+    const list=await places(el('query').value,lookup.signal)
     if(id!==requestId)return
     if(!list.length)return status('noResult')
     if(list.length===1)return load(list[0],id)
@@ -277,8 +317,9 @@ interact(plan,{
   mode:()=>[1,2,3].includes(data.step)?'tap':'pan',
   act(point) {
     status()
-    if(data.step===1)data.window=point
+    if(data.step===1){if(data.window)remember();data.window=point}
     if(data.step===2) {
+      if(corner().place)remember()
       const mapped=snap(data.map,point,Math.min(7,13/plan.scale()))
       Object.assign(corner(),mapped,{height:mapped.source})
     }
@@ -302,7 +343,7 @@ interact(frame,{
   act(p) {
     status()
     if(!data.step) compare(p)
-    else if(data.step===2) {corner().tap=p;change()}
+    else if(data.step===2) {if(corner().tap)remember();corner().tap=p;change()}
     else if(data.step===4){
       activeStroke={points:[p],radius:data.brush*.005}
       data.strokes.push(activeStroke)
@@ -322,10 +363,12 @@ interact(frame,{
   finish(){activeStroke=null;change()}
 })
 
-const saved=await read('study')
+const draft=await read('study')
+const {data:saved,repaired}=draft?validate(draft):{}
+if(repaired)status('recovered')
 let lastImage
 if(saved && !saved.demo) {
-  try { lastImage=await photo(await readPhoto()) } catch {status('restore')}
+  try { const blob=await readPhoto();lastImage=await photo(blob);photoRecord=await encodePhoto(blob) } catch {status('restore')}
 }
 start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
 new ResizeObserver(draw).observe(document.querySelector('.workspace'))

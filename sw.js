@@ -1,6 +1,6 @@
-const version='viewafter-2'
-const app=['./','./index.html','./404.html','./style.css','./icon.svg',
-  ...['main','camera','editor','example','map','picture','plan','storage','tiles','words'].map(name=>'./src/'+name+'.mjs')]
+const version='viewafter-3'
+const app=['./','./index.html','./404.html','./style.css','./icon.svg','./preview.webp',
+  ...['main','camera','editor','example','map','picture','plan','storage','tiles','validate','words'].map(name=>'./src/'+name+'.mjs')]
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
   await cache.addAll(app.map(path=>new Request(path,{cache:'reload'})))

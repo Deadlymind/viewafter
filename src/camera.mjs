@@ -57,7 +57,7 @@ function initial(matches) {
 const norm = r => r ? r.reduce((s, x) => s + x * x, 0) : Infinity
 
 export function calibrate(matches) {
-  if (matches.length !== 4) return null
+  if (matches.length !== 4 && matches.length !== 3) return null
   let params = initial(matches)
   let error = residual(params, matches)
   if (!error) return null

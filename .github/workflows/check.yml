@@ -31,7 +31,9 @@ jobs:
           node --check sw.js
 
       - name: Check 100 noisy camera fits
-        run: node test/proof.mjs
+        run: |
+          node test/proof.mjs
+          node test/town.mjs
 
       - name: Test the studio in Chromium, Firefox and WebKit
         run: |

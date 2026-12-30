@@ -65,7 +65,16 @@ export function assess(data) {
   if (Math.max(...xs) - Math.min(...xs) < .2) return {issue:'spread'}
   const fit = calibrate(matches)
   if (!fit || fit.rms > 5 || !fit.camera.every(Number.isFinite)) return {issue:'badFit'}
-  const warning = (Math.max(...xs)-Math.min(...xs) < .55 || fit.rms > 2) ? 'weakFit' : null
+  // Four pairs minus four fitted parameters leaves four degrees of freedom.
+  // An RMS of 1.35 gives a residual sum of squares of 14.58 (about the 99th
+  // percentile under the assumed noise). A high-leverage tap may move the
+  // entire fit. Rank suspects by the agreement of the *other* three pairs.
+  const warning = fit.rms > 1.35 ? 'mismatch' :
+    Math.max(...xs)-Math.min(...xs) < .55 ? 'weakFit' : null
+  if(warning==='mismatch'){
+    const scores=matches.map((_,i)=>calibrate(matches.filter((_,j)=>j!==i))?.rms??Infinity)
+    fit.suspect=scores.indexOf(Math.min(...scores))
+  }
   if (!data.done) return {issue:'needOutline', ...fit, warning}
   const base = data.grade - data.eye
   const footprint = data.outline.map(([a,b]) => [a-x,b-y])
