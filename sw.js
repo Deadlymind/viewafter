@@ -1,5 +1,5 @@
 const prefix='viewafter-';
-const cacheName=prefix+'v8';
+const cacheName=prefix+'v9';
 const files=[
   "/language-start.js",
   "/locale.css",
@@ -14,6 +14,7 @@ const files=[
   "/app.webmanifest",
   "/fonts/sora.woff2",
   "/src/camera.mjs",
+  "/src/decimal.mjs",
   "/src/editor.mjs",
   "/src/en.mjs",
   "/src/example.mjs",
@@ -74,6 +75,10 @@ async function navigate(request,url,cache) {
     const found=['/','/index.html'].includes(url.pathname);
     const key=(found?'/':'/404.html')+(modern?'?look=new':'');
     const response=await cache.match(key,{ignoreVary:true});
+    // A restart can precede the newly opened page's first message.
+    if(found && response && ['classic','new-kept','new'].includes(requested)){
+      await cache.put(preference,new Response(modern?'new':'classic')).catch(()=>{});
+    }
     return found?response:new Response(response.body,{status:404,headers:response.headers});
   }
 }

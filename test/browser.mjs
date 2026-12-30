@@ -1,5 +1,6 @@
 import {chromium,firefox,webkit} from 'playwright'
 import assert from 'node:assert/strict'
+import {twoTabs} from './tabs.mjs'
 import {brackets} from './brackets.mjs'
 import {controls} from './controls.mjs'
 import {repairs,salvaged} from './regression.mjs'
@@ -9,6 +10,7 @@ import {checkStudy,checkRestored} from './study.mjs'
 for(const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch()
   try {
+    await twoTabs(browser)
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
     const errors=[]
     page.on('pageerror',error=>errors.push(error.message))

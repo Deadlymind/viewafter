@@ -1,9 +1,10 @@
 import {words as t,locale} from './words.mjs'
+import {decimalFields,measuredValue,showValue} from './decimal.mjs'
 import {arrive,languages} from './locale.mjs'
 import {study,assess,snap,simple,emptyCorner} from './plan.mjs'
 import {Viewport,drawPhoto,drawMap,interact} from './editor.mjs'
 import {photo,download,building,applyBrush,estimate} from './picture.mjs'
-import {read,save,forget,encodePhoto,readPhoto} from './storage.mjs'
+import {readDraft,save,forget,encodePhoto,photoBytes} from './storage.mjs'
 import {places,neighbourhood} from './map.mjs'
 import {archive,unpack,activate,proposals} from './projects.mjs'
 import {year} from './sun.mjs'
@@ -24,12 +25,13 @@ function status(code){
   text('status',code==='found'?t.found:t.issue[code]||'')
 }
 arrive()
+decimalFields()
 const plan=new Viewport(el('map'),false)
 const frame=new Viewport(el('photo'),true)
 let data, image, fit, layer, percent, activeStroke, requestId=0
 const corner=()=>data.corners[data.index]
 const complete=c=>c.tap && c.place && (!c.roof || c.height)
-let pendingPhoto, photoRecord=null, lookup, fileNumber=0, writing=0
+let photoRecord=null, lookup, fileNumber=0, writing=0
 const undo=[]
 function remember(){
   undo.push({data:structuredClone(data),record:photoRecord})
@@ -55,13 +57,9 @@ on('recover',async ()=>{
   }catch{status('restore')}
 })
 async function persist() {
-  // Keep the bytes for a retry if saving the new photo failed. Never save
-  // its edits alongside a previous study's image.
-  const record=pendingPhoto
   writing++
   try {
-    await save(data,record)
-    if(pendingPhoto===record)pendingPhoto=undefined
+    await save(data,photoRecord)
     text('draftWarning','')
   } catch(error) {
     console.warn('IndexedDB',error?.name)
@@ -116,6 +114,7 @@ function heightTag(){
   }
 }
 function sync() {
+  const focus=document.activeElement?.matches('button:focus-visible')?document.activeElement:null
   const i=data.step,c=corner()
   document.body.dataset.step=i
   for(const button of document.querySelectorAll('button[data-step]')) pressed(button,Number(button.dataset.step)===i)
@@ -136,7 +135,7 @@ function sync() {
   text('source',c.roof?c.source?t.height(c.source):t.unknown:t.ground)
   for(const [id,val] of Object.entries({floor:data.floor,eye:data.eye,height:data.height,
     tall:data.height,grade:data.grade,known:c.height,offset:c.grade,brush:data.brush})) {
-    if(document.activeElement!==el(id)) el(id).value=val??''
+    showValue(el(id),val)
   }
   show('buildings',i===0||i===3)
   show('chooseSite',!!data.others.length)
@@ -160,6 +159,10 @@ function sync() {
   show('grid',!!data.map)
   text('instruction',i===1?t.issue.rough:i===2?t.location(t.marker(data.index),c.place?t.meterTip(...c.place):t.plan):data.map?.title||'')
   recompute()
+  if(focus && (focus.disabled||!focus.getClientRects().length)){
+    const target=focus.id==='finish'?'next':['photo','map','photo','map','photo'][i]
+    el(target).focus()
+  }
 }
 function change() {sync(); persist()}
 let scene=0
@@ -190,7 +193,6 @@ function start(next,img,record) {
   plan.reset()
   frame.reset()
   if(record!==undefined)photoRecord=record
-  pendingPhoto=record
   sync()
   show('preview',false)
   if(record!==undefined)persist()
@@ -198,13 +200,17 @@ function start(next,img,record) {
 function bind(id,fn) {
   const field=el(id)
   field.oninput=()=>{
-    if(!field.validity.valid) {status('fill');return}
+    const value=measuredValue(field)
+    field.setCustomValidity(value===null?t.issue.fill:'')
+    if(value===null){status('fill');return}
     status()
-    fn(Number(field.value))
+    fn(value)
     change()
   }
   field.onblur=()=>{
-    if(!field.validity.valid) {field.value='';sync();status('fill')}
+    const value=measuredValue(field)
+    if(value===null){sync();status('fill')}
+    else showValue(field,value)
   }
 }
 bind('eye',v=>data.eye=v)
@@ -501,15 +507,18 @@ function drawSun(){
   text('shadeTimes',chartText(rows))
 }
 on('sun',()=>{
-  el('latitude').value=data.latitude??''
+  showValue(el('latitude'),data.latitude)
   drawSun()
   el('sunlight').showModal()
 })
 el('latitude').oninput=e=>{
-  data.latitude=e.target.validity.valid&&e.target.value!==''?Number(e.target.value):null
+  data.latitude=measuredValue(e.target)
+  e.target.setCustomValidity(data.latitude===null&&e.target.value!==''?t.issue.fill:'')
+  showValue(e.target,data.latitude)
   drawSun()
   persist()
 }
+el('latitude').onblur=()=>showValue(el('latitude'),data.latitude)
 function sheet(){
   const print=el('sheet')
   print.replaceChildren()
@@ -551,14 +560,21 @@ addEventListener('beforeprint',sheet)
 addEventListener('afterprint',()=>el('sheet').replaceChildren())
 on('print',()=>window.print())
 
-const draft=await read('study')
-const {data:saved,repaired}=draft?validate(draft):{}
-if(repaired)status('recovered')
-let lastImage
-if(saved && !saved.demo) {
-  try { const blob=await readPhoto();lastImage=await photo(blob);photoRecord=await encodePhoto(blob) } catch {status('restore')}
+async function restoreDraft(){
+  const {study:draft,photo:snapshot}=await readDraft()
+  const {data:saved,repaired}=draft?validate(draft):{}
+  if(repaired)status('recovered')
+  let lastImage
+  if(saved && !saved.demo) {
+    try {
+      const record=await photoBytes(snapshot,draft.photoId)
+      lastImage=await photo(new Blob([record.bytes],{type:record.type}))
+      photoRecord=record
+    } catch {status('restore')}
+  }
+  start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
 }
-start(saved && (saved.demo||lastImage)?saved:study(true),lastImage||example())
+await restoreDraft()
 const monitor=new ResizeObserver(()=>{heightTag();draw()})
 monitor.observe(el('art'))
 monitor.observe(el('map'))
@@ -566,7 +582,7 @@ window.addEventListener('resize',draw)
 let switchLanguage
 mountFrame(t,{
   onLanguage:code=>switchLanguage(code),
-  pending:()=>Boolean(writing || pendingPhoto || el('draftWarning').textContent || activeStroke || el('find').disabled || el('file').disabled || el('project').disabled)
+  pending:()=>Boolean(writing || el('draftWarning').textContent || activeStroke || el('find').disabled || el('file').disabled || el('project').disabled)
 })
 switchLanguage=languages(()=>{
   monthName=calendar()

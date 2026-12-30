@@ -10,6 +10,17 @@ for(const engine of [chromium,firefox,webkit]){
   // The short-lived Caddy container issues a local certificate on the runner.
   const browser=await engine.launch(engine===chromium?{args:['--host-resolver-rules=MAP *.deadlymind.com 127.0.0.1:443','--ignore-certificate-errors']}:{});
   try {
+    if(engine===chromium){
+      const preview=await browser.newContext({ignoreHTTPSErrors:true,javaScriptEnabled:false,viewport:{width:390,height:844}});
+      try{
+        const p=await preview.newPage();
+        for(const look of ['classic','new']){
+          await p.goto(home+'?look='+look);
+          assert(await p.locator('#preview').isVisible());
+          for(const id of ['wipe','reading'])assert(await p.locator('#'+id).isHidden());
+        }
+      }finally{await preview.close();}
+    }
     for(const [width,height] of [[390,844],[1440,900]]) {
       const ctx=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height},hasTouch:width===390});
       try {

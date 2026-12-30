@@ -54,6 +54,18 @@ export function samplePlan() {
   return {blocks, roads, greens, water:[], demo:true}
 }
 
+// Changing a proposed height, material or wipe does not move the four
+// reference pairs. Reuse their independent camera solutions until an edit.
+const checks=new WeakMap()
+function withoutEach(data,matches){
+  const key=JSON.stringify(matches)
+  const saved=checks.get(data)
+  if(saved?.key===key)return saved.triples
+  const triples=matches.map((_,i)=>calibrate(matches.filter((_,j)=>i!==j)))
+  checks.set(data,{key,triples})
+  return triples
+}
+
 export function assess(data) {
   if (!data.window) return {issue:'needWindow'}
   if (data.corners.some(c => !c.place || !c.tap || (c.roof && !c.height))) return {issue:'needCorners'}
@@ -66,14 +78,17 @@ export function assess(data) {
   if (Math.max(...xs) - Math.min(...xs) < .2) return {issue:'spread'}
   const fit = calibrate(matches)
   if (!fit || fit.rms > 5 || !fit.camera.every(Number.isFinite)) return {issue:'badFit'}
-  // Four pairs minus four fitted parameters leaves four degrees of freedom.
-  // An RMS of 1.35 gives a residual sum of squares of 14.58 (about the 99th
-  // percentile under the assumed noise). A high-leverage tap may move the
-  // entire fit. Rank suspects by the agreement of the *other* three pairs.
-  const warning = fit.rms > 1.35 ? 'mismatch' :
-    Math.max(...xs)-Math.min(...xs) < .55 ? 'weakFit' : null
+  // With four residual degrees of freedom, RMS 1.2 means a weighted
+  // sum of squares of 11.52 (roughly the 98th percentile). Height noise
+  // can downweight a nearby roof enough to hide a large visible miss.
+  const miss=fit.rms>1 && matches.some(({point,tap})=>gap(project(fit.camera,point),tap)>.035)
+  // The proof covers up to five degrees of camera roll.
+  const tilted=Math.abs(fit.camera[2])>5*Math.PI/180
+  let warning=fit.rms>1.2||miss?'mismatch':
+    Math.max(...xs)-Math.min(...xs)<.55||tilted?'weakFit':null
+  const triples=withoutEach(data,matches)
   if(warning==='mismatch'){
-    const scores=matches.map((_,i)=>calibrate(matches.filter((_,j)=>j!==i))?.rms??Infinity)
+    const scores=triples.map(triple=>triple?.rms??Infinity)
     fit.suspect=scores.indexOf(Math.min(...scores))
   }
   if (!data.done) return {issue:'needOutline', ...fit, warning}
@@ -86,7 +101,27 @@ export function assess(data) {
     result.parts.push({site,fit:{...part,...fit}})
     result.distance=Math.min(result.distance,part.distance)
   }
+  if(!warning && result.parts.some(({site})=>unstable(site,data,triples)))warning='weakFit'
   return {...result,warning,...fit}
+}
+
+// Estimate sensitivity to a single mark at the actual building corners.
+// The leave-one-out jackknife variance is (n−1)/n times the sum of squares
+// about the mean. Warn if the projected spread exceeds 2% of photo width.
+function unstable(site,{window:[x,y],eye},triples){
+  if(triples.some(t=>!t))return true
+  for(const [east,north] of site.outline){
+    for(const height of [0,site.height]){
+      const point=[east-x,north-y,site.grade+height-eye]
+      const samples=triples.map(t=>project(t.camera,point))
+      if(samples.some(p=>p[2]<.2))return true
+      const u=samples.reduce((sum,p)=>sum+p[0],0)/4
+      const v=samples.reduce((sum,p)=>sum+p[1],0)/4
+      const sum=samples.reduce((s,[a,b])=>s+(a-u)**2+(b-v)**2,0)
+      if(.75*sum>.02**2)return true
+    }
+  }
+  return false
 }
 
 function projectSite(data,{window:[x,y],eye},fit){

@@ -1,6 +1,8 @@
 // East, north and up in local apparent solar time. The hourly samples are
 // for a typical non-leap year, the fifteenth of each month. Use a circular
 // orbit with the June solstice at day 172 and a tilt of 23.44 degrees.
+// cos(π/2) is a tiny positive value. A ray along the horizon is not daylight.
+const horizon=1e-12
 export function sunlight(latitude,month,hour){
   const day=[15,46,74,105,135,166,196,227,258,288,319,349][month]
   const k=Math.PI/180
@@ -22,7 +24,7 @@ function inside([x,y],points){
 // Intersect the sun ray with the finite prism. Testing the bottom cap
 // matters when the proposed site starts above the camera.
 export function blocks([x,y],eye,{outline,grade,height},[east,north,up]){
-  if(up<=0 || grade+height<=eye)return false
+  if(up<=horizon || grade+height<=eye)return false
   const enter=Math.max(0,(grade-eye)/up)
   const leave=(grade+height-eye)/up
   if(inside([x+east*enter,y+north*enter],outline))return true
@@ -42,7 +44,7 @@ export function year(data){
   const sites=[data,...data.others]
   return Array.from({length:12},(_,m)=>Array.from({length:24},(_,h)=>{
     const ray=sunlight(data.latitude,m,h)
-    if(ray[2]<=0)return 'night'
+    if(ray[2]<=horizon)return 'night'
     return sites.some(s=>blocks(data.window,data.eye,s,ray))?'blocked':'clear'
   }))
 }

@@ -28,7 +28,7 @@ function realCamera(yaw, tilt, bank, lens) {
 }
 
 const taps = [], heights = [], distances = [], errors = []
-let clipped = 0, corners = 0, offCentre = 0
+let hidden = 0, clipped = 0, corners = 0, offCentre = 0
 for (let i = 0; i < 100; i++) {
   const eye = (1 + i % 10) * 3 + 1.55
   const lens = (50 + i * 30 / 99) * radians
@@ -61,20 +61,27 @@ for (let i = 0; i < 100; i++) {
   })
   const fit = calibrate(matches)
   const d = 40 + (i * 37 % 100) * 100 / 99
-  const horizontal = range(-0.43, 0.43)
-  offCentre += abs(horizontal) > 0.25
-  const [e, n] = polar(bearing(horizontal), d)
-  const w = range(4, 18), l = range(4, 14), angle = range(0, Math.PI)
-  const ground = range(-4, 4) - eye
-  const roof = ground + range(10, 55)
+  // Some scenes put every top and bottom corner outside the photograph.
+  // Reposition only the target, using visibility in the independent camera.
+  // Never discard a visible test point based on the fitted result.
   const errorsHere = []
-  for (const x of [-w, w]) for (const y of [-l, l]) for (const z of [ground, roof]) {
-    const p = [e + x*cos(angle) + y*sin(angle), n + x*sin(angle) - y*cos(angle), z]
-    const [u,v] = truth(p)
-    if (!inFrame([u,v])) continue
-    const [a,b] = fit ? project(fit.camera, p) : [Infinity, Infinity]
-    errorsHere.push(hypot(u-a, v-b))
+  let horizontal
+  for(let attempt=0;attempt<100 && !errorsHere.length;attempt++){
+    horizontal = range(-0.43, 0.43)
+    const [e, n] = polar(bearing(horizontal), d)
+    const w = range(4, 18), l = range(4, 14), angle = range(0, Math.PI)
+    const ground = range(-4, 4) - eye
+    const roof = ground + range(10, 55)
+    for (const x of [-w, w]) for (const y of [-l, l]) for (const z of [ground, roof]) {
+      const p = [e + x*cos(angle) + y*sin(angle), n + x*sin(angle) - y*cos(angle), z]
+      const [u,v] = truth(p)
+      if (!inFrame([u,v])) continue
+      const [a,b] = fit ? project(fit.camera, p) : [Infinity, Infinity]
+      errorsHere.push(hypot(u-a, v-b))
+    }
+    if(!errorsHere.length)hidden++
   }
+  offCentre += abs(horizontal)>0.25
   assert(errorsHere.length, 'Every scene must contain visible test corners')
   corners += errorsHere.length
   clipped += errorsHere.length < 8
@@ -87,7 +94,7 @@ function deviation(values) {
 }
 const pass = errors.filter(v => v <= 0.02).length
 errors.sort((a, b) => a - b)
-console.log({pass, corners, clipped, offCentre, tapSD: deviation(taps), heightSD: deviation(heights),
+console.log({pass, corners, clipped, offCentre, hidden, tapSD: deviation(taps), heightSD: deviation(heights),
   near: Math.min(...distances), far: Math.max(...distances),
   median: errors[49], p90: errors[89], worst: errors.at(-1)})
 assert(abs(deviation(taps) - 0.005) < 0.0005)

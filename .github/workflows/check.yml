@@ -34,9 +34,11 @@ jobs:
       - name: Check 100 noisy camera fits
         run: |
           node test/proof.mjs
+          node test/proof.mjs 83307
           node test/town.mjs
           node test/features.mjs
           node test/words.mjs
+          node test/immediate.mjs
 
       - name: Test the studio in Chromium, Firefox and WebKit
         run: |

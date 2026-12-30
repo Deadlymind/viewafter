@@ -142,6 +142,19 @@ try{
         for(const [width,height] of [[320,568],[390,844],[1440,900]]){
           await page.setViewportSize({width,height})
           await page.evaluate(()=>scrollTo(0,0))
+          if(width===390 && lang==='de'){
+            const height=page.locator('#height')
+            await height.fill('26.5')
+            const expected=await page.locator('#metrics').textContent()
+            await height.selectText()
+            await page.keyboard.insertText('26,5')
+            await page.keyboard.press('Tab')
+            assert.equal(await height.inputValue(),'26.5')
+            assert.equal(await page.locator('#metrics').textContent(),expected)
+            await height.fill('34')
+            await height.blur()
+            await page.evaluate(()=>scrollTo(0,0))
+          }
           const shot=(stage,dialog)=>picture(page,lang,look,stage,dialog)
           await shot('start')
           for(const i of [1,2,3,4]){

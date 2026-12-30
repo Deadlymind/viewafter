@@ -271,7 +271,7 @@ select{display:block;width:100%;min-height:44px;margin-top:6px;padding:6px;borde
 }
 
 @media(scripting:none){
-  .visual>:not(.frame),aside,nav,header button,main button,.portable,header .language,header [data-theme-toggle],footer button{display:none}
+  #wipe,#reading,.visual>:not(.frame),aside,nav,header button,main button,.portable,header .language,header [data-theme-toggle],footer button{display:none}
   body{display:flex;flex-direction:column}
   main#tool{display:block}
   footer{order:1}
